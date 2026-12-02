@@ -18,9 +18,19 @@
 
 ### 项目简介
 
-ASE 支持本地视频场景检索、自动提纯和漫画处理。视频可以按场景建索引，再按文本搜索并导出片段。漫画工作台支持拆格、检索和图像处理。
+ASE 支持本地视频和漫画检索。视频可以按场景建索引，再按文本搜索并导出片段。用 Manga Studio 可以直接在整本漫画里找画面，也可以先拆格，再提取台词、编辑图片或导出分层 PSD。
 
-### 核心能力
+### Manga Studio
+
+双击 `启动漫画工作台.bat`，打开 `http://127.0.0.1:7865/manga-studio`，选择漫画图片文件夹。工作台会识别整页原图和已拆分的单格。
+
+- **找画面。** 可给整页或单格建索引，把命中结果加入候选片单。Haruka 适合按标签筛选，CLIP 适合快速初筛。要在多格整页中找某个动作或局部细节，EVIE 和 OmniEVIE 通常比 CLIP 更准，建索引和查询也更慢。用文字描述查找可选 EVIE，用参考图或图文组合查找可选 OmniEVIE。
+- **拆格与提取台词。** RT-DETR 从整页裁出分格和文字框。YOLO 可为单格里的对话气泡生成遮罩，Hayai OCR 可识别文字框，按阅读顺序将每页台词写入 `script.json`。
+- **修图与导出分层。** Qwen 支持去效果线、遮罩修补、扩图和参考图上色。需要分层编辑时，See-through 拆出部件，Marigold 估计遮挡前后关系，可导出透明 PNG 和 PSD。
+
+双击独立的 `启动模型检查.bat` 可按功能校验或下载模型。只做拆格时，安装 RT-DETR 即可。各模型的用途和显存需求见[漫画工作台使用说明](logic_explanation/manga-studio.html)。
+
+### 视频检索与自动提纯
 
 - **视频向量化**：按场景抽帧并生成 Lance 向量索引（全链路 FP16）
 - **文本检索**：单句自然语言查询，CLIP/FG-CLIP2 双模型支持
@@ -28,7 +38,7 @@ ASE 支持本地视频场景检索、自动提纯和漫画处理。视频可以�
 - **VideoJev 标签验证与剥离**：用 VideoJev-4B 验证 CLIP 初筛标签，剔除假阳性，提升准确度
 - **视频导出**：ffmpeg precision cut / copy 双模式导出命中片段
 
-### 整体流程
+### 视频处理流程
 
 ```
 视频输入 → 场景向量索引 (Lance, FP16)
@@ -76,7 +86,7 @@ ASE 支持本地视频场景检索、自动提纯和漫画处理。视频可以�
 - **VideoJev 验证 prompt**：每个大类有独立的中/英文验证句式
 - **缓存失效**：文件变更自动触发 prompt 向量缓存重建
 
-### 两大子系统
+### 视频工具入口
 
 | 子系统 | 入口 | 前端页面 | 用途 |
 |------|------|------|------|
@@ -138,7 +148,7 @@ ASE 支持本地视频场景检索、自动提纯和漫画处理。视频可以�
 - 模型热切换：切换模型时自动释放旧模型显存
 - `start_frame_offset` / `end_frame_offset` 控制输出片段起止帧偏移
 
-### 快速开始
+### 视频工具快速开始
 
 1. 将所需模型放到 `models/` 目录下：
    - 嵌入模型（至少一个）：`openai-clip-vit-large-patch14` 或 `qihoo360-fg-clip2-base`
@@ -160,9 +170,19 @@ ASE 支持本地视频场景检索、自动提纯和漫画处理。视频可以�
 
 ### Overview
 
-`Auto-scenes-extraction` is a local video scene retrieval tool. It builds scene-level vector indexes from videos, supports natural-language search, and exports matched clips.
+ASE lets you search local videos and manga. Index video scenes, search by description and export matching clips. In Manga Studio, you can search a whole book, extract panels and dialogue, edit artwork and export layered PSD files.
 
-### Key Features
+### Manga Studio for local comics
+
+Run `启动漫画工作台.bat`, open `http://127.0.0.1:7865/manga-studio` and select a folder of manga pages or previously extracted panels.
+
+- **Find a scene.** Search pages or panels and collect matches in a shortlist. Use Haruka for tags and CLIP for a quick first pass. EVIE and OmniEVIE usually find details on busy, multi-panel pages more accurately than CLIP, but take longer to index and search. Use EVIE with a text description or OmniEVIE with a reference image and optional text.
+- **Extract panels and dialogue.** RT-DETR crops panels and text regions from each page. YOLO creates speech balloon masks for individual panels. Hayai OCR reads the text crops and writes each page’s dialogue to `script.json` in reading order.
+- **Edit and export artwork.** Qwen can remove motion lines, repair masked areas, extend a panel or color it from a reference image. See-through separates parts and Marigold estimates their depth order for transparent PNG and layered PSD export.
+
+Run `启动模型检查.bat` to verify or download the models for your task. Panel detection needs only RT-DETR. See the [Manga Studio guide (Chinese)](logic_explanation/manga-studio.html) for model choices and VRAM requirements.
+
+### Video Search and Auto-purify
 
 - Scene vector indexing from videos (full-link FP16)
 - Text-to-scene retrieval (CLIP / FG-CLIP2)
@@ -174,6 +194,8 @@ ASE 支持本地视频场景检索、自动提纯和漫画处理。视频可以�
 
 | Entry | Purpose | Launch |
 |------|------|------|
+| `manga_studio_app.py` | Manga panel extraction, retrieval and image editing | `启动漫画工作台.bat` |
+| `A_coreUtils/model_check_app.py` | Verify and download manga models | `启动模型检查.bat` |
 | `pipeline_app.py` | New Label Mode pipeline (indexing + auto search & export) | `启动自动提纯.bat` |
 | `text_search.py` | Semantic search service (interactive text-to-video) | `启动语义搜视频.bat` |
 
