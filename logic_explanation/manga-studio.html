@@ -61,7 +61,7 @@
 <p>双击根目录的<code>启动模型检查.bat</code>，在独立窗口勾选要用的模型。「完整校验」核对文件 SHA-256，「下载或修复」补齐所选文件。缺少可选模型时，可以启动工作台并使用依赖已经齐全的功能。</p>
 <p>拆格只需 RT-DETR。要做气泡遮罩再选 YOLO，要读台词再选 Hayai。CLIP 文搜图要同时准备图像索引模型和查询模型。Qwen 按任务选择基础模型、对应速度 LoRA 和功能组件。带遮罩的 Qwen 补画使用 Fun Union，扩图使用 Outpaint，Restore 降噪使用 Restore LoRA。</p>
 <p class="note">如果要在一整页漫画里找某个角色的动作或某一格的小细节，优先试 EVIE 或 OmniEVIE。两者通常比 CLIP 精度高，但建索引和查询都更慢。只有文字时可用 EVIE，有参考图或图文混合条件时用 OmniEVIE。只想先在大量单格中粗筛，CLIP 更快。</p>
-<p>下表是单模型试用预算，显存峰值还受分辨率、批大小和首次构建 TensorRT 引擎影响。项目实测显卡为 RTX 5070 Ti 16 GB，较小显卡的数值为估算。文件校验和下载不占显存。</p>
+<p>下表是单模型试用预算，显存峰值还受分辨率、批大小和首次构建 TensorRT 引擎影响。项目实测显卡为 RTX 5070 Ti 16 GB，较小显卡的数值为估算。文件校验和下载不占显存。独立的模型检查页还会列出 FFmpeg 视频运行组件；它不是模型权重，但视频抽帧和导出需要它。缺失时可从同一页下载、校验并断点续传。</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">功能</th><th scope="col">远端注册名 / 本地文件</th><th scope="col">作用</th><th scope="col">显存</th></tr></thead><tbody>
 <tr><td>Haruka</td><td><code>KaraKaraWitch/haruka-tagger</code><br><code>models--KaraKaraWitch--haruka-tagger</code></td><td>Danbooru 标签，适合按角色、作品、画面元素检索。</td><td>4 GB 起。TensorRT 引擎首次构建需要更多系统内存。</td></tr>
 <tr><td>CLIP</td><td><code>openai/clip-vit-large-patch14</code>。帧 ONNX 是 <code>Xenova/clip-vit-large-patch14</code></td><td>适合快速查找单格画面或粗筛大量候选。ONNX 给页面建索引，OpenAI 权重和分词器处理查询。</td><td>6 GB 起，批量越大越高。</td></tr>

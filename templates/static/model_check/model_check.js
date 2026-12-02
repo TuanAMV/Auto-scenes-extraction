@@ -27,7 +27,7 @@ function updateControls() {
   byId("refresh").disabled = busy;
   byId("all").checked = models.length > 0 && selected.size === models.length;
   byId("all").indeterminate = selected.size > 0 && selected.size < models.length;
-  byId("selection").textContent = "共 " + models.length + " 组，已选 " + selected.size + " 组";
+  byId("selection").textContent = "共 " + models.length + " 项，已选 " + selected.size + " 项";
 }
 
 function render() {
@@ -50,7 +50,7 @@ function render() {
     const details = document.createElement("details");
     details.dataset.key = model.key;
     details.open = expanded.has(model.key);
-    details.append(textNode("summary", model.label));
+    details.append(textNode("summary", model.component === "runtime" ? model.label + " · 运行组件" : model.label));
     const paths = textNode("div", "", "paths");
     paths.append(textNode("div", model.directory));
     for (const name of model.missing) paths.append(textNode("div", name));
@@ -58,14 +58,15 @@ function render() {
     row.insertCell().append(details, textNode("p", model.repo, "repo"));
     const size = row.insertCell();
     size.className = "size";
-    size.textContent = model.size < 2 ** 30 ? (model.size / 2 ** 20).toFixed(0) + " MiB" : gib(model.size) + " GiB";
+    const downloadSize = model.download_size ?? model.size;
+    size.textContent = downloadSize < 2 ** 30 ? (downloadSize / 2 ** 20).toFixed(0) + " MiB" : gib(downloadSize) + " GiB";
     const label = !model.ready ? "待修复" : model.verified ? "校验通过" : "文件齐全";
     row.insertCell().append(textNode("span", label, model.ready ? "status" : "status missing"));
   }
   const ready = models.filter(m => m.ready).length;
-  byId("ready").replaceChildren(String(ready), textNode("small", "组"));
-  byId("missing").replaceChildren(String(models.length - ready), textNode("small", "组"));
-  byId("size").replaceChildren(gib(models.reduce((sum, m) => sum + m.size, 0)), textNode("small", "GiB"));
+  byId("ready").replaceChildren(String(ready), textNode("small", "项"));
+  byId("missing").replaceChildren(String(models.length - ready), textNode("small", "项"));
+  byId("size").replaceChildren(gib(models.reduce((sum, m) => sum + (m.download_size ?? m.size), 0)), textNode("small", "GiB"));
   updateControls();
 }
 

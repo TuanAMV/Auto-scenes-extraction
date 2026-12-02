@@ -53,7 +53,9 @@ class ModelTasks:
         try:
             for index, key in enumerate(keys):
                 model = MANIFEST[key]
-                size = sum(f["size"] for f in model["files"])
+                size = model.get("archive", {}).get(
+                    "size", sum(f["size"] for f in model["files"])
+                )
 
                 def progress(count, name):
                     if self.stop_event.is_set():

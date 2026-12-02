@@ -28,7 +28,7 @@ ASE 支持本地视频和漫画检索。视频可以按场景建索引，再按�
 - **拆格与提取台词。** RT-DETR 从整页裁出分格和文字框。YOLO 可为单格里的对话气泡生成遮罩，Hayai OCR 可识别文字框，按阅读顺序将每页台词写入 `script.json`。
 - **修图与导出分层。** Qwen 支持去效果线、遮罩修补、扩图和参考图上色。需要分层编辑时，See-through 拆出部件，Marigold 估计遮挡前后关系，可导出透明 PNG 和 PSD。
 
-双击独立的 `启动模型检查.bat` 可按功能校验或下载模型。只做拆格时，安装 RT-DETR 即可。各模型的用途和显存需求见[漫画工作台使用说明](logic_explanation/manga-studio.html)。
+双击独立的 `启动模型检查.bat` 可按功能校验或下载模型与运行组件。只做拆格时，安装 RT-DETR 即可；视频抽帧和导出还需要 FFmpeg。各模型的用途和显存需求见[漫画工作台使用说明](logic_explanation/manga-studio.html)。
 
 ### 视频检索与自动提纯
 
@@ -66,7 +66,7 @@ ASE 支持本地视频和漫画检索。视频可以按场景建索引，再按�
 
 首次使用时，将 `ASE v1.4.0.zip`（四个工具的主程序）和 `ASE v1.4.0 运行环境.zip`（内嵌 Python、依赖和 FFmpeg）解压到同一目录，让 `python/` 与启动 BAT 同级。已有本版配套运行环境时，更新主程序只需解压小包。
 
-模型按功能安装。没有模型也可以打开界面，执行推理时需要装齐所选功能的模型及其依赖。比如漫画拆格只需 RT-DETR，分层需要 See-through 和 Marigold。双击 `启动模型检查.bat`，勾选需要的漫画模型即可校验或下载，支持断点续传。视频索引和检索模型见 `models.txt`。
+模型按功能安装。没有模型也可以打开界面，执行推理时需要装齐所选功能的模型及其依赖。比如漫画拆格只需 RT-DETR，分层需要 See-through 和 Marigold。双击 `启动模型检查.bat`，勾选需要的模型或运行组件即可校验或下载，支持断点续传；视频抽帧和导出依赖 FFmpeg。视频索引和检索模型见 `models.txt`。
 
 | 文档 | 说明 |
 |------|------|
@@ -180,7 +180,7 @@ Run `启动漫画工作台.bat`, open `http://127.0.0.1:7865/manga-studio` and s
 - **Extract panels and dialogue.** RT-DETR crops panels and text regions from each page. YOLO creates speech balloon masks for individual panels. Hayai OCR reads the text crops and writes each page’s dialogue to `script.json` in reading order.
 - **Edit and export artwork.** Qwen can remove motion lines, repair masked areas, extend a panel or color it from a reference image. See-through separates parts and Marigold estimates their depth order for transparent PNG and layered PSD export.
 
-Run `启动模型检查.bat` to verify or download the models for your task. Panel detection needs only RT-DETR. See the [Manga Studio guide (Chinese)](logic_explanation/manga-studio.html) for model choices and VRAM requirements.
+Run `启动模型检查.bat` to verify or download the models and runtime components for your task. Panel detection needs only RT-DETR; video extraction and export also need FFmpeg. See the [Manga Studio guide (Chinese)](logic_explanation/manga-studio.html) for model choices and VRAM requirements.
 
 ### Video Search and Auto-purify
 
@@ -195,7 +195,7 @@ Run `启动模型检查.bat` to verify or download the models for your task. Pan
 | Entry | Purpose | Launch |
 |------|------|------|
 | `manga_studio_app.py` | Manga panel extraction, retrieval and image editing | `启动漫画工作台.bat` |
-| `A_coreUtils/model_check_app.py` | Verify and download manga models | `启动模型检查.bat` |
+| `A_coreUtils/model_check_app.py` | Verify and download manga models and runtime components | `启动模型检查.bat` |
 | `pipeline_app.py` | New Label Mode pipeline (indexing + auto search & export) | `启动自动提纯.bat` |
 | `text_search.py` | Semantic search service (interactive text-to-video) | `启动语义搜视频.bat` |
 

@@ -649,5 +649,49 @@
         "sha256": "b88ff4f00ebf019a7fdac17fdd45a7fd3665d37509efc5baf2e4da2e24420a04"
       }
     ]
+  },
+  "ffmpeg": {
+    "label": "FFmpeg 视频运行组件",
+    "component": "runtime",
+    "repo": "FFmpeg-Builds/FFmpeg-Builds",
+    "revision": "n9.1-latest",
+    "directory": "ffmpeg",
+    "archive": {
+      "filename": "ffmpeg-n9.1-latest-win64-gpl-shared-9.1.zip",
+      "url": "https://api.github.com/repos/FFmpeg-Builds/FFmpeg-Builds/releases/assets/812941087",
+      "sha256": "f42e32a03430f16296a919db0c00aa4d03ff6c4897cf26c593f6c168791f0085",
+      "size": 92157990,
+      "alternates": [
+        "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-win64-gpl-shared-9.1.zip"
+      ]
+    },
+    "files": [
+      {"remote": "LICENSE.txt", "local": "LICENSE.txt", "size": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"},
+      {"remote": "bin/ffmpeg.exe", "local": "bin/ffmpeg.exe", "size": 575488, "sha256": "eb04ccd17722e93b97c55f0ef3aba3bc2c099e6763f235b784f3fc7aec4d74c5"},
+      {"remote": "bin/ffprobe.exe", "local": "bin/ffprobe.exe", "size": 279040, "sha256": "04897dff7f28848751cd4a4064d1ed2c1b55ecd377c42770da78d72abc2092a8"},
+      {"remote": "bin/ffplay.exe", "local": "bin/ffplay.exe", "size": 24662016, "sha256": "8b8370571cb6111ea838d3e147510f8534acb7887d191249c04f4c1de6198b35"},
+      {"remote": "bin/avcodec-63.dll", "local": "bin/avcodec-63.dll", "size": 122864128, "sha256": "4f26d2dc3f23bbc0c8d2b569d3e86e0f44a476e6582b483b679ab31b6a8d4cbd"},
+      {"remote": "bin/avdevice-63.dll", "local": "bin/avdevice-63.dll", "size": 4950528, "sha256": "76d2b43e8062a00d7e4301a61e0c4348bcf5290d6bea93895e7871d1fa8ec6eb"},
+      {"remote": "bin/avfilter-12.dll", "local": "bin/avfilter-12.dll", "size": 38067200, "sha256": "c21b5fa6f8831c5f5be86be22fdb42e23be9d1923c7f6eb37f744d65403e0b38"},
+      {"remote": "bin/avformat-63.dll", "local": "bin/avformat-63.dll", "size": 23234560, "sha256": "fc4a98de8ac3a201acf0e6e49d8685123f7813270ff3aa8fdcd61846d2aebdeb"},
+      {"remote": "bin/avutil-61.dll", "local": "bin/avutil-61.dll", "size": 3055104, "sha256": "c338e2d030d19b166eb7b12b1813fe0560f955148fc6d0fba1152e438bfa700a"},
+      {"remote": "bin/swresample-7.dll", "local": "bin/swresample-7.dll", "size": 754688, "sha256": "875da76366f7b13cdd60431837620300d9a3544ee29668af028b04efba284690"},
+      {"remote": "bin/swscale-10.dll", "local": "bin/swscale-10.dll", "size": 2422784, "sha256": "98a3e4ee2e651d235ad47bc61579412396955afd0704bc8b3433890cce77ca26"}
+    ],
+    "variants": [
+      [
+        {"remote": "LICENSE.txt", "local": "LICENSE.txt", "size": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"},
+        {"remote": "bin/ffmpeg.exe", "local": "bin/ffmpeg.exe", "size": 574464, "sha256": "a2de799526ba0dfb5203b6a5493348660cdd7b8f5a2c65d191ebd6092779f507"},
+        {"remote": "bin/ffprobe.exe", "local": "bin/ffprobe.exe", "size": 276480, "sha256": "b24fe27c82f0d02dceb56e1ac4a14c1dfb4d135ee02e502113214ee15d2aec08"},
+        {"remote": "bin/ffplay.exe", "local": "bin/ffplay.exe", "size": 24537600, "sha256": "51ce4168d7bc11f100ec840fb4807161415d39e591b212ef402ff7499d91e6cd"},
+        {"remote": "bin/avcodec-63.dll", "local": "bin/avcodec-63.dll", "size": 120523264, "sha256": "fc769cc2cd8148773ada62266603dd835a1b93c87e0f3d1f2b4472f69b4bb5bb"},
+        {"remote": "bin/avdevice-63.dll", "local": "bin/avdevice-63.dll", "size": 5008384, "sha256": "4c955eb6615f0d57c21ee86235d8e9b2dda71dac8a38dd00b86711d890cbc579"},
+        {"remote": "bin/avfilter-12.dll", "local": "bin/avfilter-12.dll", "size": 37947904, "sha256": "ba79d9f86a350ed8a5a186ac5a18b5f8a6d4550b81838a11bf9e62f6823decfb"},
+        {"remote": "bin/avformat-63.dll", "local": "bin/avformat-63.dll", "size": 23118336, "sha256": "4519c1641931663aea0de67c99ad73a6d01cb9869e5f805028f8db54b5ed2ba2"},
+        {"remote": "bin/avutil-61.dll", "local": "bin/avutil-61.dll", "size": 3051520, "sha256": "fd4924acaa9ff4970b0f7fbcce33e547852faa18f3ef918cf1a084a31c0c9cf7"},
+        {"remote": "bin/swresample-7.dll", "local": "bin/swresample-7.dll", "size": 751616, "sha256": "ded7ebe41143bdc1d30b5adc6a3f83c07821637de419c2ba86cfc65a03f656c3"},
+        {"remote": "bin/swscale-10.dll", "local": "bin/swscale-10.dll", "size": 2512896, "sha256": "17f1cd3f9cc7818d5b84faeba77888854d712aba2599f9d25314b8e080af09de"}
+      ]
+    ]
   }
 }

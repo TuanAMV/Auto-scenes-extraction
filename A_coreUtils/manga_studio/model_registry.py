@@ -60,14 +60,37 @@ def verified(path, spec):
     return _digest(path, st.st_size, st.st_mtime_ns, st.st_ctime_ns) == spec["sha256"]
 
 
+def _spec_sets(model):
+    """Return the pinned download files followed by accepted bundled variants."""
+    yield model["files"]
+    yield from model.get("variants", ())
+
+
 def inventory(key, root=MODELS, deep=False):
     model = MANIFEST[key]
     base, files = paths(key, root)
     check = verified if deep else has_size
-    missing = [str(path.relative_to(root)) for path, spec in zip(files, model["files"]) if not check(path, spec)]
+    missing = None
+    matched = False
+    for specs in _spec_sets(model):
+        candidate = [
+            str(path.relative_to(root))
+            for path, spec in zip(files, specs)
+            if not check(path, spec)
+        ]
+        if not candidate:
+            missing = []
+            matched = True
+            break
+        if missing is None or len(candidate) < len(missing):
+            missing = candidate
+    assert missing is not None
+    size = sum(f["size"] for f in model["files"])
     return dict(key=key, label=model["label"], repo=model["repo"], directory=str(base),
-                files=len(files), size=sum(f["size"] for f in model["files"]),
-                missing=missing, ready=not missing)
+                files=len(files), size=size,
+                download_size=model.get("archive", {}).get("size", size),
+                missing=missing, ready=not missing, verified=deep and matched,
+                component=model.get("component", "model"))
 
 
 def model_dir(key):

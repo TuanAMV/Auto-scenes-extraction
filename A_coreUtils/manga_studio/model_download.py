@@ -112,7 +112,7 @@ def install(key, root=MODELS, progress=lambda count, name: None):
     total_done = 0
     if "archive" in model and not inventory(key, root, deep=True)["ready"]:
         spec = model["archive"]
-        archive = root / ".downloads" / Path(spec["url"]).name
+        archive = root / ".downloads" / spec.get("filename", Path(spec["url"]).name)
         fetch(archive, spec, sources(model, spec), progress)
         with zipfile.ZipFile(archive) as bundle:
             for entry, target in zip(model["files"], files):
