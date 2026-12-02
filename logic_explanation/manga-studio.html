@@ -1,27 +1,266 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manga Studio 使用说明</title><link rel="stylesheet" href="handbook.css"></head>
-<body><main class="wrap" style="max-width:1100px;margin:2rem auto;padding:0 1rem">
-<h1>Manga Studio 发布版使用说明</h1>
-<p>发布版入口是 <code>启动漫画工作台.bat</code>，也可以在项目目录运行 <code>python\python.exe manga_studio_app.py</code>。打开 <code>http://127.0.0.1:7865/manga-studio</code>。</p>
-<p>检查模型时，双击项目根目录的 <code>启动模型检查.bat</code>。浏览器会打开独立的模型清单。勾选所需模型后，选择“完整校验”核对 SHA-256，或选择“下载或修复”补齐文件。中断后可以继续下载。</p>
-<h2>先按任务准备模型</h2><p>只做拆格先选 RT-DETR。要把气泡变成黑白遮罩，再选 YOLO。文搜图的 CLIP 需要同时选中图像索引和查询两行。Qwen 选基础模型和工作流指定的速度 LoRA，带遮罩修补另外选 Fun Union，扩图选 Outpaint，增强细节选 Restore。人物分层选择 LayerDiff3D 和 Marigold。全选共约 54.2 GiB 磁盘空间，已存在的文件可以复用。</p><h2>模型作用与显存</h2><p>下表给出降低 batch 后的试用预算，实际峰值随分辨率、并发和 TensorRT 构建而变。硬件实测为 RTX 5070 Ti 16 GB，较小显卡的数值是估算。检查和下载本身不占用显存。</p>
-<p>模型注册以远端仓库为准，本地目录只是兼容别名。HF 缓存常见的 <code>models--组织--仓库</code>、组织_仓库、组织/仓库和发布版平铺目录都会被识别；因此旧缓存不会因为目录名不同而被误判为缺失。</p>
-<table><thead><tr><th>功能</th><th>远端注册名 / 本地文件</th><th>作用</th><th>显存</th></tr></thead><tbody>
-<tr><td>Haruka</td><td><code>KaraKaraWitch/haruka-tagger</code><br><code>models--KaraKaraWitch--haruka-tagger</code></td><td>Danbooru 标签，适合按角色、作品、画面元素检索。</td><td>4 GB 起；TensorRT 引擎首次构建需要更多系统内存。</td></tr>
-<tr><td>CLIP</td><td><code>openai/clip-vit-large-patch14</code>；帧 ONNX 是 <code>Xenova/clip-vit-large-patch14</code></td><td>适合快速查找单格画面或粗筛大量候选。ONNX 给页面建索引，OpenAI 权重和分词器处理查询。</td><td>6 GB 起，批量越大越高。</td></tr>
-<tr><td>EVIE / OmniEVIE</td><td><code>tencent/EVIE-4.5B</code> / <code>tencent/OmniEVIE-4B</code></td><td>整页漫画有多个格子、角色和动作时，EVIE 和 OmniEVIE 比 CLIP 更适合查找局部细节，检索精度通常更高，建索引与查询也更耗时。用文字描述找页面可选 EVIE，用参考图或参考图加文字找页面可选 OmniEVIE。</td><td>单个约 10 GB；一次只加载一个。</td></tr>
-<tr><td>RT-DETR</td><td><code>tori29umai/rtdetrv4-x-manga109s_v2</code>；本地 <code>model.onnx</code></td><td>整页漫画格子和文字框检测。</td><td>2 GB 起，工作台选择 CUDA 或 TensorRT。</td></tr>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manga Studio 使用说明 · ASE 逻辑手册</title>
+<link rel="stylesheet" href="handbook.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap"><span class="brand">ASE 逻辑手册</span></div></header>
+<main id="main">
+<div class="hero"><div class="wrap">
+<div class="crumb">使用说明<span aria-hidden="true">/</span>Manga Studio</div>
+<h1>Manga Studio 使用说明</h1>
+<p class="subtitle">发布版 ASE v1.4.0 · 从整页漫画拆格、查找画面和识别台词，到单图修补、批处理与人物分层。</p>
+</div></div>
+<div class="reading wrap">
+<nav class="toc" aria-label="本页目录"><span class="toc-title">本页目录</span><ol>
+<li><a href="#start">1. 启动与选择漫画</a></li>
+<li><a href="#models">2. 模型检查与显存</a></li>
+<li><a href="#frames">3. Frame 拆分与气泡遮罩</a></li>
+<li><a href="#vector">4. 向量化与标签阈值</a></li>
+<li><a href="#search">5. 搜索与候选片单</a></li>
+<li><a href="#script">6. 剧本提纯（OCR）</a></li>
+<li><a href="#single">7. 单图工作流</a></li>
+<li><a href="#graph">8. 自由生图、节点与批处理</a></li>
+<li><a href="#layers">9. 分层与 PSD 导出</a></li>
+<li><a href="#storage">10. 文件位置与任务清理</a></li>
+</ol></nav>
+<details class="mobile-toc"><summary>本页目录</summary><nav aria-label="章节"><ol>
+<li><a href="#start">1. 启动与选择漫画</a></li>
+<li><a href="#models">2. 模型检查与显存</a></li>
+<li><a href="#frames">3. Frame 拆分与气泡遮罩</a></li>
+<li><a href="#vector">4. 向量化与标签阈值</a></li>
+<li><a href="#search">5. 搜索与候选片单</a></li>
+<li><a href="#script">6. 剧本提纯（OCR）</a></li>
+<li><a href="#single">7. 单图工作流</a></li>
+<li><a href="#graph">8. 自由生图、节点与批处理</a></li>
+<li><a href="#layers">9. 分层与 PSD 导出</a></li>
+<li><a href="#storage">10. 文件位置与任务清理</a></li>
+</ol></nav></details>
+<article>
+<h2 id="start">1. 启动与选择漫画</h2>
+<p>双击<code>启动漫画工作台.bat</code>启动工作台。浏览器地址为<code>http://127.0.0.1:7865/manga-studio</code>。主程序小包与运行环境分别下载。使用配套环境时可直接启动。旧环境可运行 <code>python\python.exe -m pip install -r requirements-manga-studio.txt</code> 补齐工作台依赖。</p>
+<div class="card">
+<div class="step"><span class="step-num">1</span><div class="step-text">想用文字找整页漫画，先选择漫画文件夹，在「向量化」勾选 EVIE，建好索引后到「搜索」输入场景描述。</div></div>
+<div class="step"><span class="step-num">2</span><div class="step-text">想整理单格或台词，先对原图执行 Frame 拆分。勾选「Text 裁切」可以接着做剧本提纯。拆出的 Frame 可独立建索引，也可以用来生成气泡遮罩。</div></div>
+<div class="step"><span class="step-num">3</span><div class="step-text">搜索结果可加入候选片单。打开片单可以导出原图、交给批量工作流处理，或在「分层」里选择候选图。</div></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr data-fields="scanPath"><td>漫画文件夹</td><td>初次为空</td><td>选择存放漫画图片的本机目录，工作台递归扫描图片。</td></tr>
+<tr data-fields="multiManga"><td>多个漫画（一级子文件夹）</td><td>默认关闭</td><td>关闭时把所选目录当作一部漫画。开启后选上一级目录，每个直接子文件夹各注册为一部漫画。</td></tr>
+<tr data-fields="mangaSelect"><td>漫画 / 数据源</td><td>从已注册的漫画中选择</td><td>选原图可以拆格或整页建索引。选 Frame 拆分数据源可以按格建索引或做气泡遮罩。</td></tr>
+<tr data-fields="presetSelect"><td>参数预设</td><td>加载、保存、设为默认</td><td>保存常用的拆格、向量化、搜索和 OCR 参数。加载或设为默认后，屏幕上的值可能与本手册的初始值不同。图像工作流在自己的预设选择器中保存节点。</td></tr>
+</tbody></table></div>
+
+<h2 id="models">2. 模型检查与显存</h2>
+<p>双击根目录的<code>启动模型检查.bat</code>，在独立窗口勾选要用的模型。「完整校验」核对文件 SHA-256，「下载或修复」补齐所选文件。缺少可选模型时，可以启动工作台并使用依赖已经齐全的功能。</p>
+<p>拆格只需 RT-DETR。要做气泡遮罩再选 YOLO，要读台词再选 Hayai。CLIP 文搜图要同时准备图像索引模型和查询模型。Qwen 按任务选择基础模型、对应速度 LoRA 和功能组件。带遮罩的 Qwen 补画使用 Fun Union，扩图使用 Outpaint，Restore 降噪使用 Restore LoRA。</p>
+<p class="note">如果要在一整页漫画里找某个角色的动作或某一格的小细节，优先试 EVIE 或 OmniEVIE。两者通常比 CLIP 精度高，但建索引和查询都更慢。只有文字时可用 EVIE，有参考图或图文混合条件时用 OmniEVIE。只想先在大量单格中粗筛，CLIP 更快。</p>
+<p>下表是单模型试用预算，显存峰值还受分辨率、批大小和首次构建 TensorRT 引擎影响。项目实测显卡为 RTX 5070 Ti 16 GB，较小显卡的数值为估算。文件校验和下载不占显存。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">功能</th><th scope="col">远端注册名 / 本地文件</th><th scope="col">作用</th><th scope="col">显存</th></tr></thead><tbody>
+<tr><td>Haruka</td><td><code>KaraKaraWitch/haruka-tagger</code><br><code>models--KaraKaraWitch--haruka-tagger</code></td><td>Danbooru 标签，适合按角色、作品、画面元素检索。</td><td>4 GB 起。TensorRT 引擎首次构建需要更多系统内存。</td></tr>
+<tr><td>CLIP</td><td><code>openai/clip-vit-large-patch14</code>。帧 ONNX 是 <code>Xenova/clip-vit-large-patch14</code></td><td>适合快速查找单格画面或粗筛大量候选。ONNX 给页面建索引，OpenAI 权重和分词器处理查询。</td><td>6 GB 起，批量越大越高。</td></tr>
+<tr><td>EVIE / OmniEVIE</td><td><code>tencent/EVIE-4.5B</code> / <code>tencent/OmniEVIE-4B</code></td><td>整页漫画有多个格子、角色和动作时，EVIE 和 OmniEVIE 比 CLIP 更适合查找局部细节，检索精度通常更高，建索引与查询也更耗时。用文字描述找页面可选 EVIE，用参考图或参考图加文字找页面可选 OmniEVIE。</td><td>单个约 10 GB。一次只加载一个。</td></tr>
+<tr><td>RT-DETR</td><td><code>tori29umai/rtdetrv4-x-manga109s_v2</code>。本地 <code>model.onnx</code></td><td>整页漫画格子和文字框检测。</td><td>2 GB 起，工作台选择 CUDA 或 TensorRT。</td></tr>
 <tr><td>YOLO 气泡</td><td><code>ShadowB/Manga109-panel-balloon-text-yolov26-segmentation/best.pt</code> → <code>models/manga_yolo26s_seg.pt</code></td><td>Frame 拆分后的对话气泡分割，生成黑白遮罩。</td><td>2 GB 起。</td></tr>
-<tr><td>Hayai OCR</td><td><code>JustANormalTinkerer/hayai-ocr-v2.7-supernova-onnx</code></td><td>文字识别和竖排/横排阅读顺序判断。</td><td>4 GB 起；TensorRT engine 会占系统盘空间。</td></tr>
-<tr><td>Qwen Image 2.1</td><td><code>Comfy-Org/Qwen-Image-2.1</code>；本地 <code>models/qwen-image-2.1</code></td><td>去线、修补、抠图、扩图、上色和生成。Turbo8 / Pruna6 是速度 LoRA，Restore / Outpaint 是功能 LoRA。</td><td>本版 INT8 已在 16 GB 卡实测。显存吃紧时降低边长并串行执行。</td></tr>
-<tr><td>See-through</td><td><code>layerdifforg/seethroughv0.0.2_layerdiff3d</code> + <code>layerdifforg/seethroughv0.0.1_marigold</code></td><td>LayerDiff3D 生成分层，Marigold 提供深度排序；两者缺一不可。</td><td>低显存模式建议 12 GB；普通模式建议 16 GB，系统内存建议预留 32 GB。</td></tr>
+<tr><td>Hayai OCR</td><td><code>JustANormalTinkerer/hayai-ocr-v2.7-supernova-onnx</code></td><td>文字识别和竖排/横排阅读顺序判断。</td><td>4 GB 起。TensorRT engine 会占系统盘空间。</td></tr>
+<tr><td>Qwen Image 2.1</td><td><code>Comfy-Org/Qwen-Image-2.1</code>。本地 <code>models/qwen-image-2.1</code></td><td>去线、修补、抠图、扩图、上色和生成。Turbo8 / Pruna6 是速度 LoRA，Restore / Outpaint 是功能 LoRA。</td><td>本版 INT8 已在 16 GB 卡实测。显存吃紧时降低边长并串行执行。</td></tr>
+<tr><td>See-through</td><td><code>layerdifforg/seethroughv0.0.2_layerdiff3d</code> + <code>layerdifforg/seethroughv0.0.1_marigold</code></td><td>LayerDiff3D 生成分层，Marigold 提供深度排序。两者缺一不可。</td><td>低显存模式建议 12 GB。普通模式建议 16 GB，系统内存建议预留 32 GB。</td></tr>
 <tr><td>Real-ESRGAN</td><td>GitHub release <code>realesrgan-ncnn-vulkan</code></td><td>动画图片二倍超分，和 Qwen 修补互相独立。</td><td>2 GB 起。</td></tr>
-</tbody></table>
-<h2>功能顺序</h2>
-<ol><li>Frame / Mask：原图先用 RT-DETR 拆格，再对 Frame 用 YOLO 气泡遮罩。</li><li>向量化：Haruka、CLIP、EVIE、OmniEVIE 按需建索引；搜索页只启用实际存在的索引。</li><li>剧本提纯：从 text crop 清单进入 Hayai OCR，按阅读顺序将台词写入每本漫画的 <code>output/manga_studio/crops/&lt;书名&gt;/script/script.json</code>。</li><li>图像工作流：Qwen 各模式独立任务进程，连续任务间会清理 CUDA 缓存；See-through 任务完成后也释放管线。</li></ol>
-<h2>图像编辑和分层</h2><p>在图像工作流中载入单图、候选图或文件夹，选择预设并执行。去效果线使用 Qwen 直接处理原图。修补使用黑白遮罩，参考图上色需要额外上传色彩参考。批次结束后可以逐图检查成功与失败原因。将要分层的成图加入分层候选，在分层页选中它并执行，即可下载透明 PNG、合成图和 PSD。显存吃紧时从 512 像素、单任务和低显存模式开始。</p><p>Turbo8 用八步编辑，Pruna6 用六步加速。Restore 强化去噪和细节恢复，Outpaint 生成原图边界外的内容，Fun Union 把修补范围限制在遮罩内。</p><h2>镜像、权限和失败恢复</h2>
-<p>下载顺序是 ModelScope（清单有对应文件时）、<code>hf-mirror.com</code>、<code>HF_ENDPOINT</code>、<code>huggingface.co</code>；Real-ESRGAN 使用 GitHub release。远端返回 401/403 时页面会显示需要登录，并提示启动前设置 <code>HF_TOKEN</code> 或 <code>MODELSCOPE_TOKEN</code>。token 不写入清单和任务日志。下载中的 <code>.part</code> 文件保留在 <code>models/.downloads</code> 或目标文件旁，SHA-256 不匹配会自动删除错误分片。</p>
-<h2>环境</h2>
-<p>发布版已有 Torch 2.11 + CUDA 12.8 和 Transformers 5.14.1；Manga Studio 额外依赖见项目根目录 <code>requirements-manga-studio.txt</code>。使用配套运行环境时直接启动。如果从旧版更新运行环境，执行 <code>python\python.exe -m pip install -r requirements-manga-studio.txt</code>。NVIDIA RTX 5070 Ti 16 GB 已实测两张图连续 Qwen 模式，以及 See-through 512px / 4 steps 的低显存和普通显存流程。</p>
-<p>推理结果在 <code>output/manga_studio</code>，检索索引在 <code>indexes</code>。再次下载时请保留原有 <code>models</code> 目录。</p></main></body></html>
+</tbody></table></div>
+<p>全量模型约占 54.2 GiB 磁盘，可复用已有文件。模型检查按清单识别远端仓库名、本地别名和支持的 Hugging Face 缓存目录。先选所需条目，可以看到这次需要补齐什么。</p>
+<p>下载会尝试清单提供的 ModelScope 文件、HF 镜像、配置的 HF_ENDPOINT 和官方源。Real-ESRGAN 使用 GitHub Release。源返回 401/403 时按页面提示登录，在启动前设置对应的 HF_TOKEN 或 MODELSCOPE_TOKEN。如果中途退出，保留目标附近或 models/.downloads 中的 .part 文件，再次对同一模型执行「下载或修复」以续传。</p>
+
+<h2 id="frames">3. Frame 拆分与气泡遮罩</h2>
+<h3>从整页得到画格和文字框</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr data-fields="cropProvider"><td>Provider</td><td>CUDA（默认）/ TensorRT FP16</td><td>CUDA 适合先校对检测框。TensorRT FP16 适合重复处理较多页面，首次需要构建引擎。</td></tr>
+<tr data-fields="cropConf"><td>置信度 conf</td><td>0.50，范围 0–1，步长 0.01</td><td>检测分低于阈值的框会被丢弃。漏格可以调低，误检文字或边框太多可以调高。</td></tr>
+<tr data-fields="cropMargin"><td>裁边比例</td><td>0.04，最小 0，步长 0.01</td><td>先按检测框裁下画格，再在两侧按框宽、上下按框高计算白色留边。0 表示贴着检测框输出。</td></tr>
+<tr data-fields="cropMaxPad"><td>最大裁边 px</td><td>48 px，非负整数</td><td>限制每一侧的白边。例如框宽 1000 px、比例 0.04 时左右各 40 px。若上限改为 24，左右各 24 px。</td></tr>
+<tr data-fields="cropOutput"><td>输出目录（父文件夹）</td><td>留空使用默认裁切目录</td><td>默认位于<code>output/manga_studio/crops/&lt;书名&gt;/</code>。自选目录时直接在该目录内生成 frames、text 等子目录，多本书宜分别指定。</td></tr>
+<tr data-fields="cropText"><td>Text 裁切</td><td>默认开启</td><td>同时保存文字框图片和 text_manifest.json，供剧本提纯读取。只需要画格时可以关闭。</td></tr>
+<tr data-fields="cropIncremental"><td>增量处理</td><td>默认开启</td><td>源页、参数及所需输出均匹配时跳过已完成页。改动源图或拆格参数后会重新处理相应页面。</td></tr>
+</tbody></table></div>
+<h3>从画格得到气泡 Mask</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr data-fields="maskDataset"><td>Frame 拆分数据源</td><td>从已注册的 Frame 集合选择</td><td>先拆格，再选对应书的 Frame。生成的黑白 PNG 与该格尺寸对齐。</td></tr>
+<tr data-fields="maskConf"><td>置信度 conf</td><td>0.25，范围 0–1，步长 0.01</td><td>气泡漏选时可降低。把人物或背景选成气泡时可提高。</td></tr>
+<tr data-fields="maskIou"><td>重叠阈值 IoU</td><td>0.70，范围 0–1，步长 0.01</td><td>控制重叠检测框的抑制。调低会更积极地去掉重复框，距离很近的两个气泡也可能被合并筛掉。</td></tr>
+<tr data-fields="maskOverlay"><td>Mask 预览 / 保存彩色遮罩</td><td>默认关闭</td><td>开启会在黑白遮罩之外写出彩色叠加预览，方便检查气泡边缘。实际修补使用黑白遮罩。</td></tr>
+</tbody></table></div>
+
+<h2 id="vector">4. 向量化与标签阈值</h2>
+<p>先选原图或 Frame 数据源，再勾选需要的模型。建索引和搜索使用同一个漫画向量文件夹。参数变动后，先回到这里更新索引。</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr data-fields="vecModels"><td>选择模型</td><td>默认勾选 Haruka、CLIP，可加选 EVIE、OmniEVIE</td><td>Haruka 保存标签，CLIP 为每张图保存一个 768 维向量。EVIE 与 OmniEVIE 为每张图保存多个向量，适合检索一页内的小区域。</td></tr>
+<tr data-fields="harukaProvider"><td>Haruka 推理后端</td><td>TensorRT（默认）/ CUDA</td><td>只影响标签推理。首次构建引擎需要时间，可切到 CUDA 排查 TensorRT 初始化问题。</td></tr>
+<tr data-fields="harukaGeneral"><td>通用 general 阈值</td><td>0.35</td><td>控制物体、动作、构图等通用标签的保留量。</td></tr>
+<tr data-fields="harukaCharacter"><td>角色 character 阈值</td><td>0.35</td><td>控制角色名标签。误认角色多时可调高。</td></tr>
+<tr data-fields="harukaCopyright"><td>作品 copyright 阈值</td><td>0.35</td><td>控制作品或系列名标签。</td></tr>
+<tr data-fields="harukaArtist"><td>画师 artist 阈值</td><td>0.25</td><td>控制画师标签。只需高置信结果时可调高。</td></tr>
+<tr data-fields="harukaRating"><td>分级 rating 阈值</td><td>0.50</td><td>控制内容分级标签。以上五个阈值均为 0–1，步长 0.01。调高会减少保留的标签。</td></tr>
+<tr data-fields="clipProvider"><td>CLIP 推理后端</td><td>TensorRT（默认）/ CUDA</td><td>选择图像编码的后端。该选项与 Haruka 后端分别设置。</td></tr>
+<tr data-fields="clipBatch"><td>CLIP 批大小 Batch</td><td>128 张，范围 1–128</td><td>每批送入 GPU 的图片数。遇到显存不足，先减小这一项。</td></tr>
+<tr data-fields="clipIoWorkers"><td>CLIP 读图线程 I/O</td><td>8，范围 1–32</td><td>并行读取和预处理图片的线程数。GPU 经常等待读图时可调高，慢盘或内存紧张时可调低。</td></tr>
+<tr data-fields="evieMaxSide omniMaxSide"><td>EVIE 图像长边 / Omni 图像长边</td><td>分别默认 1024 px，可选 768、1024、1280</td><td>两项分别作用于对应模型。长边越大，细小人物与物体保留越多，但编码更慢、显存开销更大。</td></tr>
+<tr data-fields="evieDim omniDim"><td>EVIE 向量维度 / Omni 向量维度</td><td>分别默认 512，可选 512、1024、2048</td><td>控制各自索引中每个子向量的维数。提高维度会增大索引和检索开销，换维度后需重新建相应索引。</td></tr>
+<tr data-fields="vecIncremental"><td>增量处理</td><td>默认开启</td><td>复用当前仍有效的索引，跳过未变部分。要强制重跑已选模型可关闭。</td></tr>
+</tbody></table></div>
+
+<h2 id="search">5. 搜索与候选片单</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr data-fields="searchIndexParent"><td>漫画向量文件夹</td><td>从已有索引选，可用 Ctrl / Shift 多选</td><td>选择整页库会返回整页，选择 Frame 库会返回单格。移动了漫画目录时用「重新定位文件夹」恢复原图预览。</td></tr>
+<tr data-fields="srcHaruka srcClip srcEvie srcOmnievie"><td>Haruka / CLIP / EVIE / OmniEVIE</td><td>切换索引文件夹后，自动勾选其中已有索引的来源</td><td>勾选本次要查的来源。Haruka 使用标签，CLIP 接受文字或参考图，EVIE 接受文字，OmniEVIE 接受文字、参考图或图文组合。</td></tr>
+<tr data-fields="wHaruka wClip wEvie wOmnievie"><td>每个来源的权重</td><td>各为 1，最小 0，步长 0.1</td><td>多路结果按排名融合。每路贡献为 权重 ÷（60 + 该路名次），再相加。提高某一路权重会提高其靠前结果的影响。只想排除一路，取消勾选即可。</td></tr>
+<tr data-fields="searchText"><td>文本查询</td><td>默认空</td><td>填写要找的动作、角色关系或场景，例如「雨夜里撑伞回头的人」。描述整页局部时可用 EVIE。</td></tr>
+<tr data-fields="searchImage"><td>图片查询</td><td>默认无图，可选择或清除图片</td><td>用相似构图或角色作为参考。CLIP 文字与图片二选一。要同时输入图和补充文字，请使用 OmniEVIE。</td></tr>
+<tr data-fields="searchTags"><td>Danbooru 标签</td><td>默认空，多个标签用逗号分隔</td><td>填写 Haruka 已入库的标签。和语义查询一起使用时，Haruka 的匹配条件还会筛选其他来源的候选。</td></tr>
+<tr data-fields="tagMode"><td>匹配</td><td>全部 AND（默认）/ 任意 OR</td><td>AND 要求一张图命中全部指定标签，OR 命中任意一个即可。</td></tr>
+<tr data-fields="tagMinScore"><td>最低标签分</td><td>0，范围 0–1，步长 0.01</td><td>只在本次查询中筛掉低分标签。建库时被 Haruka 分类阈值丢弃的标签无法在这里找回。</td></tr>
+<tr data-fields="candidateExportDir"><td>候选勾选 / 导出目录</td><td>批量处理可选部分，导出目录默认空</td><td>把结果加入候选后，勾选要送入批处理的图片，未勾选时使用全部候选。导出会复制文件并写 manifest.json。路径留空时按片单与时间建导出目录。</td></tr>
+</tbody></table></div>
+<p class="note">找不到结果时，先看所选文件夹是否有对应模型索引，再减少标签条件。由 AND 换成 OR 或降低最低标签分可以放宽搜索，无需重建索引。</p>
+
+<h2 id="script">6. 剧本提纯（OCR）</h2>
+<p>先在 Frame 拆分中开启「Text 裁切」。剧本提纯读取 text_manifest.json 和对应文字裁图，识别后按原页整理台词。</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr data-fields="scriptTextOutput"><td>漫画文字裁切集</td><td>从已有的裁切集多选</td><td>Ctrl 逐个选，Shift 连选。按列表顺序识别，各部独立保存。</td></tr>
+<tr data-fields="scriptProvider"><td>OCR Provider</td><td>TensorRT FP16（默认）/ CUDA</td><td>TensorRT 首次需构建引擎，后续复用缓存。无法创建引擎时可以切换 CUDA。</td></tr>
+<tr data-fields="scriptBatch"><td>批大小</td><td>8，范围 1–64</td><td>每批一起识别的文字框数量。遇到显存不足时调低。</td></tr>
+<tr data-fields="scriptMaxTokens"><td>最大 OCR 长度</td><td>128，范围 16–512，单位为 token</td><td>限制单个文字框生成的长度。长台词被截断时可提高，数值越大，长框可能耗时越久。</td></tr>
+<tr data-fields="scriptSortMode"><td>排序方式</td><td>自动（默认）/ 竖排 / 横排</td><td>自动模式按版式与语言判断。竖排按列从右到左、列内从上到下，横排按行从左到右。阅读顺序错误时可指定方向。</td></tr>
+<tr data-fields="scriptPreviewBook"><td>查看哪部漫画的结果</td><td>从已有剧本中选择</td><td>只切换预览。重新执行 OCR 成功后才会更新该书裁切目录下的 script/script.json。</td></tr>
+</tbody></table></div>
+
+<h2 id="single">7. 单图工作流</h2>
+<p>在「图像工作流」先选任务，再载入本地原图、示例或已有 Frame。每张输入图最多 1600 万像素。右侧只显示当前任务用到的参数。</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">任务</th><th scope="col">对应模式</th><th scope="col">适用画面</th></tr></thead>
+<tbody>
+<tr><td>遮罩补图 / 补全头顶 / 补图并补全头顶</td><td>分别对应 clean、head、both</td><td>遮罩补图处理涂白的区域。补全头顶向画格上方扩展。两者一起做时可以选择分段或一次生成。</td></tr>
+<tr><td>四向扩图 / 去速度线、聚焦线 / 去人物半调网点</td><td>scene、lines、descreen</td><td>扩图按各边百分比生成新内容。去速度线直接分析全图，也可能去掉文字。去网点在指定选区内处理衣服、皮肤等网纹。</td></tr>
+<tr><td>参考图上色 / 主体抠图 / 超分降噪</td><td>colorize、cutout、enhance</td><td>上色需另选角色配色参考图。抠图输出透明主体。超分降噪可以只去噪、只放大或先去噪再放大。</td></tr>
+</tbody></table></div>
+<h3>采样与提示词</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr data-fields="speed"><td>采样</td><td>Turbo · 8 步（默认）/ Pruna · 6 步 / 标准</td><td>两种加速模式分别需要对应速度 LoRA。要手调步数或写负面提示词时选标准。</td></tr>
+<tr data-fields="edge"><td>推理长边</td><td>896 px，可选原设置、640、896、1280</td><td>长边控制推理图的尺寸。显存不足先试 640。「原设置」沿用该任务的内部设置。</td></tr>
+<tr data-fields="seed"><td>种子</td><td>42，整数 0–4294967295</td><td>对比两组参数时固定种子，有助于看出参数改动的影响。</td></tr>
+<tr data-fields="steps"><td>采样步数</td><td>标准模式 1–60，四向扩图默认 25，抠图 30，其余 40</td><td>步数越多通常越慢。Turbo 和 Pruna 使用各自的固定步数。</td></tr>
+<tr data-fields="prompt negative"><td>附加提示词 / 负面提示词</td><td>初始为空，每栏最多 1200 字符</td><td>附加提示词描述想生成或保留的内容。负面提示词仅标准模式生效，用来描述想避免的内容。</td></tr>
+</tbody></table></div>
+<h3>选区、补画与扩边</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr><td>原图 / 配色参考图</td><td>从文件、示例或 Frame 选择原图，上色另选参考图</td><td>Frame 从数据源和画格列表选取。修补可载入与这张 Frame 匹配的气泡遮罩。上色用参考图提供人物的发色、服装等配色。</td></tr>
+<tr data-fields="brush"><td>选区工具 / 笔刷大小</td><td>默认画笔 18 px，范围 1–120 px</td><td>白色是要处理的位置，黑色是保留区。可涂画、擦除、清空或导入同尺寸黑白遮罩。修补可自动描出气泡。去网点还可矩形选区、选全图、选透明图的不透明部分或使用同图抠图遮罩。</td></tr>
+<tr data-fields="swatch point"><td>框选原图布样 / 点击遮罩内续花位置</td><td>默认均不选，使用时两项配对</td><td>补图或补图并补头顶时，从遮罩外取至少 16 × 16 px 的清晰布料样本，再在遮罩内点选需要接续花纹的位置。</td></tr>
+<tr data-fields="workflow"><td>补画方式</td><td>分段补画（默认）/ 一次生成</td><td>用于遮罩补图、头顶补全或组合任务。组合任务可先补遮挡区域再扩头顶，或把两处交给一次生成处理。</td></tr>
+<tr data-fields="reference"><td>参照原图</td><td>参照未遮挡部分（默认）/ 关闭 / 参照整张原图</td><td>用于含遮罩的补画。需要保持构图时可参照原图，遮挡物容易被画回来时可改为只参照未遮挡部分。</td></tr>
+<tr data-fields="ratio full_bleed"><td>头顶扩展比例 / 按整张图边界扩展</td><td>32%，可调 10–50%，整图边界默认关闭</td><td>按画格宽度计算头顶扩展量，另加 4.5% 留白，总扩展至少 32 px。默认检测画格边界，勾选后改用整张图的边界。</td></tr>
+<tr data-fields="kv"><td>扩图 KV 缓存</td><td>自动（默认）/ INT8 / 关闭</td><td>仅在含头顶扩展的分段补画中显示。控制扩图阶段的注意力缓存，INT8 可降低缓存的显存开销。</td></tr>
+<tr data-fields="head body"><td>头顶区域 / 遮罩区域附加提示词</td><td>初始为空，每栏最多 1200 字符</td><td>分别描述头顶需要补出的发型和遮罩内需要接续的内容。只出现当前任务涉及的区域。</td></tr>
+<tr data-fields="top bottom left right"><td>上 / 下 / 左 / 右边扩展</td><td>上 20%，其余 0%，各为 0–100%</td><td>只用于四向扩图。上下按原图高度、左右按宽度计算，至少一边大于 0。</td></tr>
+<tr data-fields="edge_restore edge_noise"><td>仅对新增区域动画超分 / 扩边超分前降噪</td><td>超分默认关闭，降噪默认关闭，可选轻度、中度</td><td>开启后对新画出的边缘执行动画超分。第二项只在开启超分时出现，控制新区域在超分前的降噪。</td></tr>
+<tr data-fields="cut_original"><td>透明边缘使用原图颜色</td><td>默认开启</td><td>只用于主体抠图。开启时使用原图颜色构造透明边缘，关闭时采用模型生成的颜色。</td></tr>
+</tbody></table></div>
+<h3>去网点与超分降噪</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr data-fields="screen_pattern screen_size"><td>网点类型 / 网点尺度</td><td>规则网点（默认）或不规则砂目，细 / 中（默认）/ 粗</td><td>印刷点阵和斜排线选规则，随机颗粒选砂目。按原图中网点的间距选尺度。</td></tr>
+<tr data-fields="screen_strength"><td>去网强度</td><td>0.95，范围 0–1，步长 0.05</td><td>提高会更强地压制网点。细线也变淡时减小强度或缩小选区。</td></tr>
+<tr data-fields="method"><td>降噪方式</td><td>平坦区采样（默认）/ Qwen 直接降噪 / Qwen + Restore LoRA / 关闭降噪</td><td>平坦区采样从本图估计噪声。Qwen 用模型处理纹理，Restore 需另外准备 LoRA。只做二倍放大可关闭降噪。</td></tr>
+<tr data-fields="scale"><td>输出大小</td><td>原尺寸（默认）/ Real-ESRGAN 动画 2×</td><td>二倍放大同时把宽、高乘二。超分降噪的结果最多 4800 万像素。关闭降噪时须选择 2×。</td></tr>
+<tr data-fields="strength"><td>降噪强度</td><td>0.75，范围 0–1，步长 0.05</td><td>开启降噪时有效。数值越高，去噪效果越强，也更容易抹去细线。</td></tr>
+<tr data-fields="chroma sample"><td>色度强度倍数 / 平坦采样区</td><td>1，范围 0–2，步长 0.1，默认自动采样</td><td>仅平坦区采样模式。色度倍数控制对彩色噪点的抑制。手选时框一块至少 8 × 8 px 的无纹理区域，点「自动采样」可撤销手选。</td></tr>
+<tr data-fields="lora_weight"><td>Restore LoRA 权重</td><td>1，范围 0–1.5，步长 0.05</td><td>仅 Restore 降噪生效。权重越高，Restore 对生成结果的影响越强。</td></tr>
+</tbody></table></div>
+
+<h2 id="graph">8. 自由生图、节点与批处理</h2>
+<p>自由生图默认从一个生图节点开始，自由组装默认是空画布，批量处理默认从平坦区降噪开始。每个模式可以独立保存草稿。</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr><td>工作流预设 / 保存名称</td><td>当前模式默认流程、内置预设、我的预设</td><td>可从降噪、超分、抠图去网、气泡修补等流程开始。导出时取名，同名覆盖需要确认。磁盘预设在 preset/manga_studio/workflows。可导入工作流 JSON，或从结果下载本次使用的流程。</td></tr>
+<tr><td>批次图片来源 / 输入文件夹 / 包含子文件夹</td><td>默认指定文件夹，路径为空，默认包含子文件夹</td><td>选目录后用「查看待处理图片」核对数量。也可改选搜索候选，使用全部候选或片单中勾选的图片。</td></tr>
+<tr><td>输入原图 / 参考图 / 固定黑白遮罩</td><td>按已连接的端口提供，批次原图逐张替换</td><td>固定参考图和遮罩可供每张输入图共用。要让每张图拥有各自的遮罩，把抠图或提取遮罩节点接到下游。</td></tr>
+<tr><td>连接与最终输出</td><td>选一个节点输出的图像或遮罩</td><td>拖动端口连线，或在下拉框选上游。图像接图像，遮罩接遮罩。所有节点须连到最终输出，且不能形成循环。画布上的位置与缩放只影响显示。</td></tr>
+<tr><td>复制到批处理</td><td>「用这套流程批处理」或「按参考图批量生图」</td><td>复制当前节点和参数。批量生图时可将每张批次原图作为生图参考，结果区逐图显示状态、失败原因和下载项。</td></tr>
+</tbody></table></div>
+<h3>各节点共用的 Qwen 参数</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr data-fields="speed steps"><td>采样模式 / 标准模式步数</td><td>Turbo 8 步（默认）、Pruna 6 步、标准，标准默认 30 步，范围 1–60</td><td>速度模式使用相应 LoRA。只有标准模式读取自定义步数。</td></tr>
+<tr data-fields="seed"><td>种子</td><td>默认 42，可设 −1 或 0–4294967295 的整数</td><td>−1 表示随机。需要比较不同流程的差异时可以固定为同一个非负种子。</td></tr>
+<tr data-fields="prompt negative"><td>提示词 / 负面提示词</td><td>默认空，每栏最多 1200 字符</td><td>提示词描述目标，负面提示词仅限标准模式。自由生图至少要提供提示词或连接参考图。</td></tr>
+<tr data-fields="edge"><td>推理长边</td><td>896 px（默认），可选 640、896、1280</td><td>适用于下表的 Qwen 图像编辑节点。自由生图使用画布宽、高代替推理长边。</td></tr>
+</tbody></table></div>
+<h3>十种节点的输入、输出和专用参数</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">节点</th><th scope="col">输入 → 输出</th><th scope="col">参数与效果</th></tr></thead>
+<tbody>
+<tr data-fields="width height"><td>Qwen 自由生图<code>generate</code></td><td>可选参考图 → 图像</td><td>画布宽、高分别默认 768 px，各为 256–1536 px，步长 32，总面积最多 1536 × 1024 px。可只用文字生图。</td></tr>
+<tr data-fields="method scale strength chroma lora_weight"><td>降噪与放大<code>denoise</code></td><td>图像 → 图像</td><td>方式默认平坦区自动采样，也可选 Qwen、Restore 或关闭。输出默认 1×，可选 2×。降噪强度 0.75（0–1），色度倍数 1（0–2，仅平坦区），LoRA 权重 1（0–1.5，仅 Restore）。Qwen 与 Restore 才使用采样参数和推理长边。</td></tr>
+<tr><td>动画超分 2×<code>upscale</code></td><td>图像 → 图像</td><td>使用 Real-ESRGAN，将宽、高各放大两倍。没有额外参数。</td></tr>
+<tr><td>Qwen 去线去字<code>remove_lines</code></td><td>图像 → 图像</td><td>用共用 Qwen 参数和推理长边处理全图中的速度线、聚焦线和文字。</td></tr>
+<tr><td>主体抠图<code>cutout</code></td><td>图像 → 图像、遮罩</td><td>使用共用 Qwen 参数和推理长边。图像输出保留主体透明度，遮罩输出可直接接去网或修补。</td></tr>
+<tr data-fields="mode"><td>提取遮罩<code>mask</code></td><td>图像 → 遮罩</td><td>来源默认气泡，优先使用匹配 Frame 的现成遮罩，缺少时自动检测。也可选图像透明度或整张图，后者输出全白遮罩。</td></tr>
+<tr data-fields="pattern size strength"><td>去半调网点<code>descreen</code></td><td>图像 + 可选遮罩 → 图像</td><td>网型默认规则，可改砂目。尺度默认中，可改细或粗。去网强度默认 0.95，范围 0–1，步长 0.05。未连遮罩时处理全图。</td></tr>
+<tr data-fields="method"><td>遮罩修补<code>repair</code></td><td>图像 + 同尺寸遮罩 → 图像</td><td>补画方式默认 Qwen，使用共用采样参数和推理长边。选择邻近像素修补时从周围像素填充，适合小面积简单背景。</td></tr>
+<tr data-fields="top bottom left right"><td>四向扩图<code>outpaint</code></td><td>图像 → 图像</td><td>另设上、下、左、右的扩展比例，各为 0–100%。默认上 20%，其余 0%，至少一边大于 0。使用共用 Qwen 参数和推理长边。</td></tr>
+<tr><td>参考图上色<code>colorize</code></td><td>图像 + 参考图 → 图像</td><td>两路图像均必需。把线稿接到图像端口，把配色图接到参考图端口，使用共用 Qwen 参数和推理长边。</td></tr>
+</tbody></table></div>
+
+<h2 id="layers">9. 分层与 PSD 导出</h2>
+<p>LayerDiff3D 拆分人物部件，Marigold 估计深度，供图层排序使用。分层需要同时准备这两个模型。</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
+<tbody>
+<tr data-fields="lyInput lyUpload"><td>输入图 / 选择图片</td><td>搜索候选、工作流分层候选或本地上传</td><td>选中要分层的图。工作流结果需先点「加入分层候选」。选本地来源后，再用文件选择器载入图片。</td></tr>
+<tr data-fields="resolution"><td>分层分辨率</td><td>768 px，可选 512、768、1024、1280</td><td>控制部件分层推理的分辨率。细小发饰难分时可调高，显存不足时先试 512。</td></tr>
+<tr data-fields="depth_resolution"><td>深度分辨率</td><td>768 px，可选跟随分层、512、768、1024、1280</td><td>用于 Marigold 的深度估计。「跟随分层」使深度与分层分辨率同步，否则两项独立。</td></tr>
+<tr data-fields="inference_steps"><td>推理步数</td><td>30，范围 4–80</td><td>提高会增加每张图的耗时。可先用较少步数检查部件和图层，再决定是否提高。</td></tr>
+<tr data-fields="seed"><td>随机种子</td><td>42，整数 0–4294967295</td><td>同图、同设置对比时保持种子一致，换一个种子可尝试不同的生成结果。</td></tr>
+<tr data-fields="low_vram"><td>低显存模式</td><td>默认关闭</td><td>显存紧张时开启，并降低分辨率，以额外耗时换较低的显存占用。</td></tr>
+<tr data-fields="tblr_split"><td>拆分左右部件</td><td>默认关闭</td><td>开启后尝试将左右眼部、耳部和手部配饰拆成独立图层，方便分别编辑。</td></tr>
+<tr data-fields="lyHistory"><td>最近的分层结果</td><td>从已保存的结果中选择</td><td>切换历史记录可以重新预览与下载，不需要再推理。</td></tr>
+</tbody></table></div>
+<p class="note">需要叠回原图时，下载「原像素 PSD」。它按可见原像素分层，剩余像素放入「未归类原图区域」。需要被发丝或衣物挡住的部分时，下载「模型补全 PSD」。这些区域由模型推测。同时可以查看合成预览和各层透明 PNG。</p>
+
+<h2 id="storage">10. 文件位置与任务清理</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">内容</th><th scope="col">位置或入口</th><th scope="col">说明</th></tr></thead>
+<tbody>
+<tr><td>漫画索引</td><td>indexes/&lt;漫画向量文件夹&gt;/&lt;模型&gt;/</td><td>模型分别存储。Frame 索引父目录使用 __frames 后缀，与整页索引区分。</td></tr>
+<tr><td>拆格、遮罩与剧本</td><td>output/manga_studio/crops/&lt;书名&gt;/</td><td>分别查看 frames、text、masks、script。若指定了裁切父目录，在自选位置查找。</td></tr>
+<tr><td>候选导出</td><td>output/manga_studio/exports/</td><td>默认按候选片单和时间分目录，可在片单自选目录。</td></tr>
+<tr><td>任务日志 / 停止</td><td>output/manga_studio/jobs/</td><td>任务面板可看进度、停止任务或收起面板。「清理 7 天前任务日志」只清过期任务日志。</td></tr>
+<tr><td>临时文件 / 引擎缓存</td><td>temp/manga_studio/tmp/、templates/tensorrt_cache/</td><td>「清理临时文件」清空工作台 tmp。TensorRT 引擎单独缓存，以便后续任务复用。</td></tr>
+<tr><td>文件夹记录 / 数据集</td><td>在「存储」按目标选择删除</td><td>删除记录会同时清理对应索引。只想释放临时空间时请用「清理临时文件」。</td></tr>
+</tbody></table></div>
+</article>
+</div>
+</main>
+</body>
+</html>
