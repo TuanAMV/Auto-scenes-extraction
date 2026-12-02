@@ -1,0 +1,26 @@
+# Install in the release's embedded Python 3.11 (torch + CUDA already included).
+-c requirements-embedded.txt
+av==18.1.1
+ultralytics==8.4.220
+onnxruntime-gpu==1.22.0
+tensorrt-cu12-libs @ https://pypi.nvidia.com/tensorrt-cu12-libs/tensorrt_cu12_libs-10.13.3.9-py2.py3-none-win_amd64.whl#sha256=1bb1c4200855e87bc2c878033863d27617c446eddfb411ef08f824020e52ec99
+tensorrt-cu12==10.13.3.9
+sentence-transformers==6.3.0
+diffusers==0.38.0
+accelerate==1.14.0
+psd-tools==1.27.0
+kornia==0.8.3
+einops==0.8.2
+scikit-learn==1.9.0
+scikit-image==0.26.0
+comfy-aimdo==0.6.0
+comfy-kitchen==0.2.42
+blake3==1.0.11
+gguf==0.19.0
+nvidia-ml-py==13.615.71
+pydantic-settings==2.16.3
+simpleeval==1.0.8
+spandrel==0.4.2
+torchsde==0.2.6
+trampoline==0.1.2
+pycocotools==2.0.11

@@ -1,0 +1,45 @@
+<div class="panel">
+  <h2>剧本提纯</h2>
+  <div class="notice">只读取 Frame 拆分时输出的 <code>text_manifest.json</code> 和 text 裁切图；不会读取整页原图。OCR 后按竖排/横排自动排序，输出每张原图对应的 JSON。</div>
+  <div class="form-line">
+    <label for="scriptTextOutput">漫画文字裁切集（可多选）</label>
+    <select id="scriptTextOutput" multiple size="5"><option disabled>正在读取裁切集…</option></select>
+    <div class="hint">按住 Ctrl 逐个选，或按 Shift 连选。按列表顺序处理，每部单独保存；重新识别成功后会更新该部已有的剧本。</div>
+  </div>
+  <div class="param-grid">
+    <div class="form-line">
+      <label>OCR Provider</label>
+      <select id="scriptProvider"><option value="tensorrt">TensorRT FP16（加速）</option><option value="cuda">CUDA</option></select>
+      <div class="hint">TensorRT engine 缓存到 <code>templates/tensorrt_cache/hayai_ocr</code>。</div>
+    </div>
+    <div class="form-line">
+      <label>批大小</label>
+      <input id="scriptBatch" type="number" value="8" min="1" max="64">
+    </div>
+    <div class="form-line">
+      <label>最大 OCR 长度</label>
+      <input id="scriptMaxTokens" type="number" value="128" min="16" max="512">
+    </div>
+    <div class="form-line">
+      <label>排序方式</label>
+      <select id="scriptSortMode"><option value="auto">自动（竖排 RTL / 横排 LTR）</option><option value="vertical">竖排：右到左</option><option value="horizontal">横排：左到右</option></select>
+      <div class="hint">自动按文字框比例和语言判断；竖排按右→左列、列内上→下。</div>
+    </div>
+    <div class="field-actions">
+      <button id="scriptStart" class="primary" disabled>开始 OCR + 排序</button>
+    </div>
+  </div>
+  <div id="scriptStatus" class="hint" style="margin-top:10px"></div>
+</div>
+
+<div class="panel">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">剧本结果</h2>
+    <span id="scriptSummary" class="muted small"></span>
+  </div>
+  <div id="scriptPreviewBookWrap" class="form-line" hidden>
+    <label for="scriptPreviewBook">查看哪部漫画的结果</label>
+    <select id="scriptPreviewBook"></select>
+  </div>
+  <div id="scriptResult" role="status">正在读取结果摘录…</div>
+</div>

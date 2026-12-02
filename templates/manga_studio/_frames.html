@@ -1,0 +1,71 @@
+<div class="panel">
+  <h2>Frame 拆分</h2>
+  <div class="notice">RT-DETRv4-X 只在“原图”上工作：逐页检测 frame，按原图分组写出裁切图，并自动注册为新的“Frame 拆分（裁切格子）”数据源。原图清单不会被覆盖。</div>
+  <div class="param-grid">
+    <div class="form-line">
+      <label>Provider</label>
+      <select id="cropProvider"><option value="cuda">CUDA（更精确）</option><option value="tensorrt">TensorRT FP16（更快）</option></select>
+      <div class="hint">GPU；CUDA 更稳，TensorRT 更快。</div>
+    </div>
+    <div class="form-line">
+      <label>置信度 conf</label>
+      <input id="cropConf" type="number" min="0" max="1" step="0.01" value="0.5">
+      <div class="hint">越高越严格。</div>
+    </div>
+    <div class="form-line">
+      <label>裁边比例</label>
+      <input id="cropMargin" type="number" min="0" step="0.01" value="0.04">
+    </div>
+    <div class="form-line">
+      <label>最大裁边 px</label>
+      <input id="cropMaxPad" type="number" min="0" value="48">
+    </div>
+    <div class="form-line span2">
+      <label>输出目录（父文件夹）</label>
+      <input id="cropOutput" type="text" placeholder="留空使用 output/manga_studio/crops/<漫画文件夹名>">
+      <div class="hint">子目录：frames/text/masks。</div>
+    </div>
+    <div class="form-line span2">
+      <label>Text 裁切</label>
+      <label class="checkline"><input id="cropText" type="checkbox" checked> 同时输出</label>
+      <div class="hint">写到同一父目录的 text/。</div>
+    </div>
+    <div class="form-line span4">
+      <label>增量处理</label>
+      <label class="checkline"><input id="cropIncremental" type="checkbox" checked> 跳过已裁切并已输出 text 的页</label>
+    </div>
+    <div class="field-actions">
+      <button id="cropBtn" class="primary">开始 Frame 拆分</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>YOLO 气泡遮罩</h2>
+  <div class="notice">YOLO26s-seg 只处理“Frame 拆分”数据源：检测 balloon，并生成可选的黑白遮罩；结果会与 frame 对齐，保存为 PNG + manifest。</div>
+  <div class="param-grid">
+    <div class="form-line span2">
+      <label>Frame 拆分数据源</label>
+      <select id="maskDataset"><option value="">请选择 Frame 拆分数据源</option></select>
+      <div class="hint">先完成上方 Frame 拆分。</div>
+    </div>
+    <div class="form-line">
+      <label>置信度 conf</label>
+      <input id="maskConf" type="number" min="0" max="1" step="0.01" value="0.25">
+      <div class="hint">越高越严格。</div>
+    </div>
+    <div class="form-line">
+      <label>重叠阈值 IoU</label>
+      <input id="maskIou" type="number" min="0" max="1" step="0.01" value="0.7">
+      <div class="hint">越小越严格。</div>
+    </div>
+    <div class="form-line span4">
+      <label>Mask 预览</label>
+      <label class="checkline"><input id="maskOverlay" type="checkbox"> 保存彩色遮罩</label>
+    </div>
+    <div class="hint span4">Mask 写入同目录的 <code>masks/</code>。</div>
+    <div class="field-actions">
+      <button id="maskBtn" class="primary">检测并生成 mask</button>
+    </div>
+  </div>
+</div>

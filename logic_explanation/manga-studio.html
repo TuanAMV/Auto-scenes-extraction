@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manga Studio 使用说明</title><link rel="stylesheet" href="handbook.css"></head>
+<body><main class="wrap" style="max-width:1100px;margin:2rem auto;padding:0 1rem">
+<h1>Manga Studio 发布版使用说明</h1>
+<p>发布版入口是 <code>启动漫画工作台.bat</code>，也可以在项目目录运行 <code>python\python.exe manga_studio_app.py</code>。打开 <code>http://127.0.0.1:7865/manga-studio</code>。</p>
+<p>检查模型时，双击项目根目录的 <code>启动模型检查.bat</code>。浏览器会打开独立的模型清单。勾选所需模型后，选择“完整校验”核对 SHA-256，或选择“下载或修复”补齐文件。中断后可以继续下载。</p>
+<h2>先按任务准备模型</h2><p>只做拆格先选 RT-DETR。要把气泡变成黑白遮罩，再选 YOLO。文搜图的 CLIP 需要同时选中图像索引和查询两行。Qwen 选基础模型和工作流指定的速度 LoRA，带遮罩修补另外选 Fun Union，扩图选 Outpaint，增强细节选 Restore。人物分层选择 LayerDiff3D 和 Marigold。全选共约 54.2 GiB 磁盘空间，已存在的文件可以复用。</p><h2>模型作用与显存</h2><p>下表给出降低 batch 后的试用预算，实际峰值随分辨率、并发和 TensorRT 构建而变。硬件实测为 RTX 5070 Ti 16 GB，较小显卡的数值是估算。检查和下载本身不占用显存。</p>
+<p>模型注册以远端仓库为准，本地目录只是兼容别名。HF 缓存常见的 <code>models--组织--仓库</code>、组织_仓库、组织/仓库和发布版平铺目录都会被识别；因此旧缓存不会因为目录名不同而被误判为缺失。</p>
+<table><thead><tr><th>功能</th><th>远端注册名 / 本地文件</th><th>作用</th><th>显存</th></tr></thead><tbody>
+<tr><td>Haruka</td><td><code>KaraKaraWitch/haruka-tagger</code><br><code>models--KaraKaraWitch--haruka-tagger</code></td><td>Danbooru 标签，适合按角色、作品、画面元素检索。</td><td>4 GB 起；TensorRT 引擎首次构建需要更多系统内存。</td></tr>
+<tr><td>CLIP</td><td><code>openai/clip-vit-large-patch14</code>；帧 ONNX 是 <code>Xenova/clip-vit-large-patch14</code></td><td>适合快速查找单格画面或粗筛大量候选。ONNX 给页面建索引，OpenAI 权重和分词器处理查询。</td><td>6 GB 起，批量越大越高。</td></tr>
+<tr><td>EVIE / OmniEVIE</td><td><code>tencent/EVIE-4.5B</code> / <code>tencent/OmniEVIE-4B</code></td><td>整页漫画有多个格子、角色和动作时，EVIE 和 OmniEVIE 比 CLIP 更适合查找局部细节，检索精度通常更高，建索引与查询也更耗时。用文字描述找页面可选 EVIE，用参考图或参考图加文字找页面可选 OmniEVIE。</td><td>单个约 10 GB；一次只加载一个。</td></tr>
+<tr><td>RT-DETR</td><td><code>tori29umai/rtdetrv4-x-manga109s_v2</code>；本地 <code>model.onnx</code></td><td>整页漫画格子和文字框检测。</td><td>2 GB 起，工作台选择 CUDA 或 TensorRT。</td></tr>
+<tr><td>YOLO 气泡</td><td><code>ShadowB/Manga109-panel-balloon-text-yolov26-segmentation/best.pt</code> → <code>models/manga_yolo26s_seg.pt</code></td><td>Frame 拆分后的对话气泡分割，生成黑白遮罩。</td><td>2 GB 起。</td></tr>
+<tr><td>Hayai OCR</td><td><code>JustANormalTinkerer/hayai-ocr-v2.7-supernova-onnx</code></td><td>文字识别和竖排/横排阅读顺序判断。</td><td>4 GB 起；TensorRT engine 会占系统盘空间。</td></tr>
+<tr><td>Qwen Image 2.1</td><td><code>Comfy-Org/Qwen-Image-2.1</code>；本地 <code>models/qwen-image-2.1</code></td><td>去线、修补、抠图、扩图、上色和生成。Turbo8 / Pruna6 是速度 LoRA，Restore / Outpaint 是功能 LoRA。</td><td>本版 INT8 已在 16 GB 卡实测。显存吃紧时降低边长并串行执行。</td></tr>
+<tr><td>See-through</td><td><code>layerdifforg/seethroughv0.0.2_layerdiff3d</code> + <code>layerdifforg/seethroughv0.0.1_marigold</code></td><td>LayerDiff3D 生成分层，Marigold 提供深度排序；两者缺一不可。</td><td>低显存模式建议 12 GB；普通模式建议 16 GB，系统内存建议预留 32 GB。</td></tr>
+<tr><td>Real-ESRGAN</td><td>GitHub release <code>realesrgan-ncnn-vulkan</code></td><td>动画图片二倍超分，和 Qwen 修补互相独立。</td><td>2 GB 起。</td></tr>
+</tbody></table>
+<h2>功能顺序</h2>
+<ol><li>Frame / Mask：原图先用 RT-DETR 拆格，再对 Frame 用 YOLO 气泡遮罩。</li><li>向量化：Haruka、CLIP、EVIE、OmniEVIE 按需建索引；搜索页只启用实际存在的索引。</li><li>剧本提纯：从 text crop 清单进入 Hayai OCR，按阅读顺序将台词写入每本漫画的 <code>output/manga_studio/crops/&lt;书名&gt;/script/script.json</code>。</li><li>图像工作流：Qwen 各模式独立任务进程，连续任务间会清理 CUDA 缓存；See-through 任务完成后也释放管线。</li></ol>
+<h2>图像编辑和分层</h2><p>在图像工作流中载入单图、候选图或文件夹，选择预设并执行。去效果线使用 Qwen 直接处理原图。修补使用黑白遮罩，参考图上色需要额外上传色彩参考。批次结束后可以逐图检查成功与失败原因。将要分层的成图加入分层候选，在分层页选中它并执行，即可下载透明 PNG、合成图和 PSD。显存吃紧时从 512 像素、单任务和低显存模式开始。</p><p>Turbo8 用八步编辑，Pruna6 用六步加速。Restore 强化去噪和细节恢复，Outpaint 生成原图边界外的内容，Fun Union 把修补范围限制在遮罩内。</p><h2>镜像、权限和失败恢复</h2>
+<p>下载顺序是 ModelScope（清单有对应文件时）、<code>hf-mirror.com</code>、<code>HF_ENDPOINT</code>、<code>huggingface.co</code>；Real-ESRGAN 使用 GitHub release。远端返回 401/403 时页面会显示需要登录，并提示启动前设置 <code>HF_TOKEN</code> 或 <code>MODELSCOPE_TOKEN</code>。token 不写入清单和任务日志。下载中的 <code>.part</code> 文件保留在 <code>models/.downloads</code> 或目标文件旁，SHA-256 不匹配会自动删除错误分片。</p>
+<h2>环境</h2>
+<p>发布版已有 Torch 2.11 + CUDA 12.8 和 Transformers 5.14.1；Manga Studio 额外依赖见项目根目录 <code>requirements-manga-studio.txt</code>。使用配套运行环境时直接启动。如果从旧版更新运行环境，执行 <code>python\python.exe -m pip install -r requirements-manga-studio.txt</code>。NVIDIA RTX 5070 Ti 16 GB 已实测两张图连续 Qwen 模式，以及 See-through 512px / 4 steps 的低显存和普通显存流程。</p>
+<p>推理结果在 <code>output/manga_studio</code>，检索索引在 <code>indexes</code>。再次下载时请保留原有 <code>models</code> 目录。</p></main></body></html>

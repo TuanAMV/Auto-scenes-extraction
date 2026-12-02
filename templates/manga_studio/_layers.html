@@ -1,0 +1,30 @@
+<link rel="stylesheet" href="/static/manga_studio/layers.css">
+<section class="panel ly" id="layersPage">
+  <h2>分层</h2>
+  <div class="ly-controls">
+    <section>
+      <h3>输入图</h3>
+      <select id="lyInput" aria-label="选择分层候选"></select>
+      <label id="lyUploadWrap" hidden>选择图片<input id="lyUpload" type="file" accept="image/*"></label>
+      <img id="lyPreview" alt="选中的分层输入" hidden>
+      <p class="help" id="lyEmpty">在搜索页加入候选，或在图像工作流的成图下点击「加入分层候选」。</p>
+      <button id="lyRemove" hidden>移出分层候选</button>
+    </section>
+    <form id="lyForm">
+      <h3>分层参数</h3>
+      <div class="ly-fields">
+        <label>分层分辨率<select name="resolution"><option>512</option><option selected>768</option><option>1024</option><option>1280</option></select></label>
+        <label>深度分辨率<select name="depth_resolution"><option value="-1">跟随分层</option><option>512</option><option selected>768</option><option>1024</option><option>1280</option></select></label>
+        <label>推理步数<input name="inference_steps" type="number" min="4" max="80" required value="30"></label>
+        <label>随机种子<input name="seed" type="number" min="0" max="4294967295" required value="42"></label>
+      </div>
+      <label class="checkline"><input type="checkbox" name="low_vram">低显存模式</label>
+      <label class="checkline"><input type="checkbox" name="tblr_split">拆分左右部件（眼部、耳朵、手部配饰）</label>
+      <button id="lyRun" class="primary" disabled>开始分层</button>
+      <p class="help" role="status" id="lyStatus"></p>
+    </form>
+  </div>
+  <section id="lyResults" hidden><h3>分层结果</h3><select id="lyHistory" aria-label="最近的分层结果"></select><p id="lySummary"></p>
+    <p class="help" id="lyResultHelp" hidden>原像素 PSD 保留每个部件在原图中可见的部分，叠回后与输入一致。未识别的画面保存在「未归类原图区域」。需要脸或衣服被遮挡的部分时，可另下载模型补全 PSD，其中的细节和遮挡顺序可能与原图不同。</p>
+    <div class="ly-actions" id="lyDownloads"></div><div id="lyGallery"></div></section>
+</section>

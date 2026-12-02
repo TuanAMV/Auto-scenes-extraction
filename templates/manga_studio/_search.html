@@ -1,0 +1,68 @@
+<div class="panel">
+  <h2>搜索</h2>
+  <div class="form-line">
+    <label>漫画向量文件夹</label>
+    <select id="searchIndexParent" multiple size="5"><option value="">检查中…</option></select>
+    <div class="hint">Ctrl/Shift 多选；对应 indexes/&lt;文件夹名&gt;/&lt;模型&gt;，自动检查各文件夹下存在的模型索引。</div>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    <span id="searchIndexStatus" class="hint">读取索引中…</span>
+    <button id="searchRelink" class="ghost" hidden>重新定位文件夹</button>
+  </div>
+  <div class="source-grid">
+    <div class="model-box source-box">
+      <label class="checkline"><input id="srcHaruka" type="checkbox" checked> Haruka 标签</label>
+      <label class="source-weight">权重 <input id="wHaruka" type="number" min="0" step="0.1" value="1"></label>
+    </div>
+    <div class="model-box source-box">
+      <label class="checkline"><input id="srcClip" type="checkbox" checked> CLIP</label>
+      <label class="source-weight">权重 <input id="wClip" type="number" min="0" step="0.1" value="1"></label>
+    </div>
+    <div class="model-box source-box">
+      <label class="checkline"><input id="srcEvie" type="checkbox"> EVIE-4.5B</label>
+      <label class="source-weight">权重 <input id="wEvie" type="number" min="0" step="0.1" value="1"></label>
+    </div>
+    <div class="model-box source-box">
+      <label class="checkline"><input id="srcOmnievie" type="checkbox"> OmniEVIE-4B</label>
+      <label class="source-weight">权重 <input id="wOmnievie" type="number" min="0" step="0.1" value="1"></label>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="form-line"><label>文本查询</label><input id="searchText" type="text" placeholder="a girl crying / school uniform 等"></div>
+  <div class="form-line search-tags-field">
+    <label>Danbooru 标签</label>
+    <input id="searchTags" type="text" placeholder="如 1girl, school uniform（Danbooru 标签，逗号分隔）">
+    <div class="hint">使用 Danbooru 标签；Haruka 输出与 Danbooru 命名一致。</div>
+  </div>
+  <div class="grid2">
+    <div class="form-line">
+      <label>图片查询</label>
+      <input id="searchImage" type="hidden">
+      <div class="query-preview" id="queryImagePreviewBox">
+        <div class="empty small" id="queryImageEmpty">未选择查询图片</div>
+        <img id="queryImagePreview" alt="查询图片" hidden>
+      </div>
+      <div class="row">
+        <button id="pickQueryImage">选择图片</button>
+        <button id="clearQueryImage" class="ghost">清除</button>
+      </div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <label>匹配 <select id="tagMode"><option value="all" selected>全部 AND</option><option value="any">任意 OR</option></select></label>
+    <label>最低标签分 <input id="tagMinScore" type="number" min="0" max="1" step="0.01" value="0" style="width:70px"></label>
+    <button id="searchBtn" class="primary">搜索</button>
+    <span id="searchCapabilityNote" class="muted small"></span>
+    <span id="searchStatus" class="muted small"></span>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">结果</h2>
+    <span class="muted small" id="searchSummary"></span>
+  </div>
+  <div id="searchResults" class="results" style="margin-top:12px"></div>
+  <div id="searchPager" class="pager"></div>
+</div>

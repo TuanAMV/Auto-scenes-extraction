@@ -1,0 +1,71 @@
+<div class="panel">
+  <h2>向量化</h2>
+  <div class="notice">对当前载入的图片递归处理并建立所选模型索引；Haruka 生成标签，CLIP 生成 768-d 图像向量，EVIE/OmniEVIE 生成多向量。索引写入 indexes/&lt;父文件夹&gt;/&lt;模型&gt;。</div>
+  <div id="vecStatus" class="muted small">请先在左侧载入漫画文件夹。</div>
+  <div id="vectorIndexParent" class="hint"></div>
+  <div class="divider"></div>
+  <h3>选择模型</h3>
+  <div class="grid2" id="vecModelGrid">
+    <div class="model-box" data-model="haruka">
+      <label><input type="checkbox" name="vecModels" value="haruka" checked> Haruka Tagger</label>
+      <div class="hint">标签索引（98,782 类，TensorRT）；不是 embedding。</div>
+    </div>
+    <div class="model-box" data-model="clip">
+      <label><input type="checkbox" name="vecModels" value="clip" checked> OpenAI CLIP ViT-L/14</label>
+      <div class="hint">ONNX TensorRT，768-d 图像向量。</div>
+    </div>
+    <div class="model-box" data-model="evie">
+      <label><input type="checkbox" name="vecModels" value="evie"> EVIE-4.5B</label>
+      <div class="hint">512-d Prefix-MRL 多向量；显存约 9GB。</div>
+    </div>
+    <div class="model-box" data-model="omnievie">
+      <label><input type="checkbox" name="vecModels" value="omnievie"> OmniEVIE-4B</label>
+      <div class="hint">512-d Prefix-MRL 多向量；支持图片+文本查询。</div>
+    </div>
+  </div>
+
+  <p class="hint" style="margin-top:10px">所有模型只允许 GPU（TensorRT / CUDA），不提供 CPU 选项。</p>
+
+  <details class="param-box" open>
+    <summary>Haruka 参数（标签阈值）</summary>
+    <div class="param-grid">
+      <div class="form-line"><label>推理后端</label><select id="harukaProvider"><option value="tensorrt">TensorRT</option><option value="cuda">CUDA</option></select></div>
+      <div class="form-line"><label>通用 general 阈值</label><input id="harukaGeneral" type="number" min="0" max="1" step="0.01" value="0.35"></div>
+      <div class="form-line"><label>角色 character 阈值</label><input id="harukaCharacter" type="number" min="0" max="1" step="0.01" value="0.35"></div>
+      <div class="form-line"><label>作品 copyright 阈值</label><input id="harukaCopyright" type="number" min="0" max="1" step="0.01" value="0.35"></div>
+      <div class="form-line"><label>画师 artist 阈值</label><input id="harukaArtist" type="number" min="0" max="1" step="0.01" value="0.25"></div>
+      <div class="form-line"><label>分级 rating 阈值</label><input id="harukaRating" type="number" min="0" max="1" step="0.01" value="0.5"></div>
+      <div class="param-note">阈值越高越严格；只保留超过阈值的标签。</div>
+    </div>
+  </details>
+
+  <details class="param-box" open>
+    <summary>CLIP 参数</summary>
+    <div class="param-grid">
+      <div class="form-line"><label>推理后端</label><select id="clipProvider"><option value="tensorrt">TensorRT</option><option value="cuda">CUDA</option></select></div>
+      <div class="form-line"><label>批大小 Batch</label><input id="clipBatch" type="number" min="1" max="128" value="128"></div>
+      <div class="form-line"><label>读图线程 I/O</label><input id="clipIoWorkers" type="number" min="1" max="32" value="8"></div>
+      <div class="param-note">Batch 越大吞吐越高，但显存占用增加。</div>
+    </div>
+  </details>
+
+  <details class="param-box" open>
+    <summary>EVIE / OmniEVIE 参数</summary>
+    <div class="param-grid">
+      <div class="form-line"><label>图像长边</label><select id="evieMaxSide"><option value="768">768</option><option value="1024" selected>1024</option><option value="1280">1280</option></select></div>
+      <div class="form-line"><label>向量维度</label><select id="evieDim"><option value="512" selected>512 (Prefix-MRL)</option><option value="1024">1024</option><option value="2048">2048</option></select></div>
+      <div class="form-line"><label>Omni 图像长边</label><select id="omniMaxSide"><option value="768">768</option><option value="1024" selected>1024</option><option value="1280">1280</option></select></div>
+      <div class="form-line"><label>Omni 向量维度</label><select id="omniDim"><option value="512" selected>512 (Prefix-MRL)</option><option value="1024">1024</option><option value="2048">2048</option></select></div>
+      <div class="param-note">EVIE 与 OmniEVIE 共用同一组图像/维度参数时可直接调整；显存约 9GB。图文搜索仅在 OmniEVIE 原生支持。</div>
+    </div>
+  </details>
+
+  <div class="form-line">
+    <label class="checkline"><input id="vecIncremental" type="checkbox" checked> 增量处理（已是最新的索引跳过，不重跑）</label>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button id="vecStart" class="primary">开始向量化</button>
+    <span class="muted small" id="vecEstimate"></span>
+  </div>
+  <div class="log-box" id="vecLocalLog" style="margin-top:12px;display:none"></div>
+</div>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASE Manga Studio</title>
+<link rel="stylesheet" href="/static/manga_studio/studio.css?v=20261202models">
+</head>
+<body>
+<header class="hero">
+  <div>
+    <h1>ASE Manga Studio</h1>
+  </div>
+  <div class="hero-actions">
+    <span class="disk" id="diskInfo">磁盘: —</span>
+    <button id="candidateBtn">候选 <span class="badge" id="candidateCount">0</span></button>
+  </div>
+</header>
+
+<div class="studio-layout">
+  <aside class="sidebar">
+    <section class="side-card">
+      <h3>漫画文件夹</h3>
+      <label class="checkline" style="margin-bottom:6px"><input id="multiManga" type="checkbox"> 多个漫画（一级子文件夹）</label>
+      <input id="scanPath" type="text" placeholder="D:\...\漫画文件夹">
+      <div class="side-buttons">
+        <button id="pickDirBtn" class="primary">选择漫画文件夹</button>
+      </div>
+      <div id="folderStatus" class="help"></div>
+      <label class="side-label" id="mangaSelectWrap" hidden>漫画 <select id="mangaSelect"></select></label>
+    </section>
+
+    <section class="side-card">
+      <h3>参数预设</h3>
+      <label class="side-label">预设 <select id="presetSelect"><option value="">—</option></select></label>
+      <div class="side-buttons">
+        <button id="presetLoad">加载</button>
+        <button id="presetSave">保存</button>
+        <button id="presetDefault" class="ghost">设为默认</button>
+      </div>
+    </section>
+
+    <section class="side-card" id="imageSidebar" hidden></section>
+    <section class="side-card" id="layerSidebar" hidden><h3>分层候选</h3><div id="layerSources"></div></section>
+  </aside>
+
+  <main class="studio-main">
+    <nav class="nav">
+      <button data-page="frames" class="active">Frame 拆分 / Mask</button>
+      <button data-page="vectorize">向量化</button>
+      <button data-page="search">搜索</button>
+    <button data-page="script">剧本提纯</button>
+      <button data-page="image">图像工作流</button>
+      <button data-page="layers">分层</button>
+      <button data-page="storage">存储</button>
+    </nav>
+    <div id="pageContent"><div class="empty">请先在左侧载入漫画文件夹。</div></div>
+  </main>
+</div>
+
+<div id="jobPanel">
+  <div class="job-head">
+    <strong id="jobTitle">任务</strong>
+    <span id="jobPercent">0%</span>
+    <span class="grow"></span>
+    <button id="jobStop" class="danger">停止</button>
+    <button id="jobClose">收起</button>
+  </div>
+  <div class="job-progress"><i id="jobBar"></i></div>
+  <pre id="jobLog"></pre>
+</div>
+
+<div id="candidateBackdrop" class="candidate-backdrop"></div>
+<aside id="candidateDrawer" class="candidate-drawer">
+  <div class="candidate-head">
+    <strong>候选片单</strong><span class="badge" id="candidateSummary">0</span>
+    <div class="grow"></div>
+    <button id="candidateProcess" title="勾选后处理选中的图片；未勾选时处理全部候选">批量处理</button>
+    <button id="candidateExport">导出</button>
+    <button id="candidateClear" class="danger">清空</button>
+    <button id="candidateClose">关闭</button>
+  </div>
+  <div class="candidate-export-row">
+    <input id="candidateExportDir" type="text" placeholder="导出目录（留空使用默认 exports）">
+    <button id="candidatePickDir">选择目录</button>
+  </div>
+  <div id="candidateList" class="candidate-list"></div>
+</aside>
+
+<div id="lightbox" class="lightbox">
+  <div class="lightbox-bar"><span id="lightboxTitle">预览</span><button id="lightboxClose">关闭</button></div>
+  <img id="lightboxImg" alt="预览">
+</div>
+
+<script src="/static/manga_studio/studio.js?v=20261202models"></script>
+</body>
+</html>

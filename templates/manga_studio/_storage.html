@@ -1,0 +1,26 @@
+<div class="panel">
+  <h2>存储 / 缓存</h2>
+  <div class="grid3" id="storageStats">
+    <div class="model-box">读取中…</div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button id="cleanTemp" class="danger">清理临时文件</button>
+    <button id="cleanJobs" class="danger">清理 7 天前任务日志</button>
+    <button id="storageRefresh">刷新</button>
+  </div>
+  <div class="hint">删除文件夹记录/数据集请使用下方按钮；删除后索引会一起清理。</div>
+  <div class="hint" style="margin-top:6px">
+    临时目录：<code>Cut_DetectScene/temp/manga_studio/tmp</code>；TensorRT engine：<code>Cut_DetectScene/templates/tensorrt_cache</code><br>
+    向量索引：<code>Cut_DetectScene/indexes/&lt;漫画文件夹名&gt;/&lt;模型&gt;/vectors.lance</code>（Frame 拆分索引名为 <code>&lt;文件夹名&gt;__frames</code>）<br>
+    裁切输出：<code>output/manga_studio/crops/&lt;漫画文件夹名&gt;/{frames,text,masks,script}</code>；任务日志：<code>output/manga_studio/jobs</code><br>
+    所有结果和候选都直接使用原图；原图读取失败会显示错误。
+    清理临时文件只清空 tmp；7 天日志只清 jobs；TensorRT engine 默认保留以加速下次运行。
+  </div>
+  <div id="storageWorkspaces" class="small" style="margin-top:10px"></div>
+</div>
+
+<div class="panel">
+  <h2>模型状态</h2>
+  <div id="modelAvailability" class="small">读取中…</div>
+  <div class="hint">Haruka/CLIP/RT-DETR/YOLO 使用 TensorRT/CUDA；EVIE/OmniEVIE 使用独立环境，显存不足时会串行运行。</div>
+</div>

@@ -1,0 +1,70 @@
+:root {
+  color-scheme: light;
+  font: 15px/1.55 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1b2730;
+  background: #f4f7f8;
+  --muted: #566a75;
+  --line: #d4dfe4;
+  --accent: #0a6874;
+  --gutter: clamp(16px, 2.5vw, 32px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: linear-gradient(145deg, #edf4f5, #f8fafb 50%); min-height: 100vh; }
+main { max-width: 1160px; margin: 0 auto; padding: clamp(20px, 4vw, 52px) var(--gutter); }
+.page-head, .toolbar, .task-line, .actions { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+h1, h2, p, dl, dd { margin: 0; }
+h1 { font-size: clamp(25px, 3.2vw, 37px); line-height: 1.25; color: #123841; letter-spacing: -.02em; }
+h2 { font-size: 20px; font-weight: 650; color: #173a43; }
+.page-head p, .toolbar p { color: var(--muted); margin-top: 6px; }
+button { border: 1px solid #b6c9ce; border-radius: 7px; background: white; padding: 8px 16px; min-height: 38px; color: #214650; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+button:hover:enabled { border-color: var(--accent); background: #edf6f6; }
+button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+button.primary:hover:enabled { background: #075660; }
+button:disabled { opacity: .52; cursor: default; }
+:focus-visible { outline: 3px solid #21979f; outline-offset: 3px; }
+.overview, .panel { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 25px 0 18px; padding: 17px 0; }
+.overview div { padding: 0 var(--gutter); }
+.overview div + div { border-left: 1px solid var(--line); }
+dt { color: var(--muted); font-size: 13px; }
+dd { font: 650 clamp(20px, 2.7vw, 31px)/1.4 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; color: #163f49; }
+dd small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 5px; }
+.panel { box-shadow: 0 6px 20px #1739410a; overflow: hidden; }
+.toolbar { padding: 20px var(--gutter); }
+.toolbar p, .footnote { font-size: 13px; }
+.actions { justify-content: flex-end; gap: 8px; }
+table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+.select-col { width: calc(var(--gutter) + 32px); }
+.size-col { width: 112px; }
+.state-col { width: 162px; }
+th, td { padding: 12px 14px; text-align: left; vertical-align: top; }
+th { background: #eef4f5; font-size: 12px; color: #48636c; font-weight: 600; }
+td { border-top: 1px solid #e3e9ec; }
+tbody tr:has(input:checked) { background: #f4faf9; }
+.check { padding-left: var(--gutter); padding-right: 0; }
+input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--accent); vertical-align: middle; margin: 0; }
+.size { text-align: right; padding-right: 28px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.size { color: #3c5360; font-size: 14px; }
+summary { color: #1e4049; cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+summary::marker { color: #7b9399; font-size: .75em; }
+.repo, .paths { font: 12px/1.5 Consolas, "Microsoft YaHei", monospace; overflow-wrap: anywhere; color: var(--muted); }
+.repo { margin-top: 3px; }
+.paths { margin: 8px 0; padding-left: 10px; border-left: 2px solid var(--line); }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 23px; color: #146442; background: #e5f4eb; padding: 0 9px; border-radius: 5px; white-space: nowrap; }
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status.missing { color: #8b4a09; background: #fdf1db; }
+.task-panel { padding: 12px var(--gutter); background: #eaf4f5; color: #204c56; overflow-wrap: anywhere; }
+progress { width: 100%; height: 7px; accent-color: var(--accent); }
+.footnote { color: var(--muted); border-top: 1px solid var(--line); padding: 13px var(--gutter); }
+@media (max-width: 650px) {
+  main { padding: 20px 10px; }
+  .size-col { width: 72px; } .state-col { width: 91px; } .select-col { width: 35px; }
+  .check { padding-left: 12px; } th, td { padding: 10px 6px; }
+  .size { padding-right: 10px; } td.size, .status, .repo { font-size: 11px; }
+  .status { padding: 0 5px; gap: 3px; }
+  .toolbar { flex-wrap: wrap; } .actions { flex-wrap: wrap; }
+  .page-head { align-items: start; } .page-head p { font-size: 13px; }
+  .overview div { padding: 0 12px; } dt { font-size: 12px; }
+}
+

@@ -1,0 +1,135 @@
+"""Install the exact bytes in the release manifest and resume across restarts."""
+import os
+import re
+import shutil
+import zipfile
+from pathlib import Path
+from urllib.parse import quote, urlsplit
+
+import requests
+
+from .model_registry import MANIFEST, MODELS, inventory, paths, verified
+
+
+class DownloadError(RuntimeError):
+    pass
+
+
+def sources(model, spec):
+    if "archive" in model:
+        return [model["archive"]["url"], *model["archive"].get("alternates", [])]
+    repo = model["repo"]
+    name = quote(spec["remote"])
+    urls = []
+    if spec.get("ms_revision"):
+        urls.append(f"https://modelscope.cn/models/{model['modelscope']}/resolve/{spec['ms_revision']}/{name}")
+    mirrors = ["https://hf-mirror.com", os.environ.get("HF_ENDPOINT", ""), "https://huggingface.co"]
+    for base in dict.fromkeys(x.rstrip("/") for x in mirrors if x):
+        if urlsplit(base).scheme == "https":
+            urls.append(f"{base}/{repo}/resolve/{model['revision']}/{name}")
+    return urls
+
+
+def _read(url, part, size, progress):
+    offset = part.stat().st_size if part.exists() else 0
+    headers = {"Accept-Encoding": "identity"}
+    host = urlsplit(url).hostname
+    if host == "api.github.com":
+        headers["Accept"] = "application/octet-stream"
+    # Tokens belong to the official provider. Requests strips them on cross-host redirects.
+    env_key = {"huggingface.co": "HF_TOKEN", "modelscope.cn": "MODELSCOPE_TOKEN"}.get(host)
+    if env_key and os.environ.get(env_key):
+        headers["Authorization"] = "Bearer " + os.environ[env_key]
+    if offset:
+        headers["Range"] = f"bytes={offset}-"
+    with requests.get(url, headers=headers, stream=True, timeout=(7, 35)) as response:
+        response.raise_for_status()
+        if response.status_code == 206:
+            match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", response.headers.get("Content-Range", ""))
+            if not match or tuple(map(int, (match[1], match[3]))) != (offset, size):
+                raise DownloadError("镜像返回了错误的续传位置")
+            end = int(match[2]) + 1
+            if not offset < end <= size:
+                raise DownloadError("镜像返回了错误的文件范围")
+        elif response.status_code == 200:
+            offset, end = 0, size
+        else:
+            raise DownloadError(f"异常 HTTP 状态 {response.status_code}")
+        length = response.headers.get("Content-Length")
+        if length is not None and int(length) != end - offset:
+            raise DownloadError("镜像文件长度与清单不符")
+        progress(offset, host)
+        with part.open("ab" if offset else "wb") as stream:
+            for block in response.iter_content(128 * 1024):
+                if offset + len(block) > end:
+                    raise DownloadError("镜像返回了多余的数据")
+                stream.write(block)
+                offset += len(block)
+                progress(offset, host)
+        if offset != end:
+            raise DownloadError("下载中断，已保存收到的数据")
+
+
+def fetch(target, spec, urls, progress=lambda count, host: None):
+    if verified(target, spec):
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    part = target.with_name(target.name + "." + spec["sha256"][:16] + ".part")
+    failures, auth = [], []
+    for url in urls:
+        host = urlsplit(url).hostname
+        for attempt in range(2):
+            try:
+                if part.exists() and part.stat().st_size > spec["size"]:
+                    part.unlink()
+                while not part.exists() or part.stat().st_size < spec["size"]:
+                    _read(url, part, spec["size"], progress)
+                if not verified(part, spec):
+                    part.unlink()
+                    raise DownloadError("SHA-256 不一致，已丢弃错误数据")
+                os.replace(part, target)
+                return
+            except requests.HTTPError as exc:
+                code = exc.response.status_code
+                failures.append(f"{host}: HTTP {code}")
+                if code in (401, 403):
+                    auth.append(host)
+                if 400 <= code < 500 and code != 429:
+                    break
+            except (requests.RequestException, DownloadError) as exc:
+                # Network exception strings can contain signed redirect URLs.
+                reason = str(exc) if isinstance(exc, DownloadError) else type(exc).__name__
+                failures.append(f"{host}: {reason}")
+    detail = " / ".join(dict.fromkeys(failures))
+    if auth:
+        detail += "。访问受限，请登录对应仓库确认权限，在启动前设置 HF_TOKEN 或 MODELSCOPE_TOKEN，再重试"
+    raise DownloadError(f"{target.name} 下载失败。{detail}")
+
+
+def install(key, root=MODELS, progress=lambda count, name: None):
+    model = MANIFEST[key]
+    _, files = paths(key, root)
+    total_done = 0
+    if "archive" in model and not inventory(key, root, deep=True)["ready"]:
+        spec = model["archive"]
+        archive = root / ".downloads" / Path(spec["url"]).name
+        fetch(archive, spec, sources(model, spec), progress)
+        with zipfile.ZipFile(archive) as bundle:
+            for entry, target in zip(model["files"], files):
+                if verified(target, entry):
+                    continue
+                name, = [n for n in bundle.namelist() if n == entry["remote"] or n.endswith("/" + entry["remote"])]
+                target.parent.mkdir(parents=True, exist_ok=True)
+                tmp = target.with_suffix(target.suffix + ".unpack")
+                with bundle.open(name) as stream, tmp.open("wb") as out:
+                    shutil.copyfileobj(stream, out)
+                if not verified(tmp, entry):
+                    raise DownloadError(f"{name} 解压校验失败")
+                os.replace(tmp, target)
+        return
+    for spec, target in zip(model["files"], files):
+        def report(count, host):
+            progress(total_done + count, f"{host} · {target.name}")
+        fetch(target, spec, sources(model, spec), report)
+        total_done += spec["size"]
+        progress(total_done, target.name)

@@ -1,0 +1,653 @@
+{
+  "haruka": {
+    "label": "Haruka 标签",
+    "repo": "KaraKaraWitch/haruka-tagger",
+    "revision": "a65f3de8a32da3a40eec6b41bd45b47ad1a1e7be",
+    "directory": "KaraKaraWitch--haruka-tagger",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "haruka-tagger.onnx",
+        "size": 822251226,
+        "sha256": "b28b2297e3b17609ee4f1bb211f4f84906cfa9b35fad7f51a99bd492c774d2f5"
+      },
+      {
+        "remote": "haruka-tagger_metadata.json",
+        "size": 12733242,
+        "sha256": "2cf9d93efb84c6c2fe253e444ae6b6b47caf5c4e426eb38aa1b7ac24d5f1b3fe"
+      }
+    ]
+  },
+  "clip": {
+    "label": "CLIP 图像索引（ONNX）",
+    "repo": "Xenova/clip-vit-large-patch14",
+    "revision": "c307790166907339eed5a9a53a249af534102536",
+    "directory": "Xenova--clip-vit-large-patch14",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "onnx/vision_model_fp16.onnx",
+        "size": 608690866,
+        "sha256": "6e6b9e280b73bdc432b6c3b1c05f33596bbe5570f6825f1174eaa207fc1d22dc",
+        "ms_revision": "cd80195288c7936405aa81585c18b6acd4a87791"
+      }
+    ],
+    "modelscope": "Xenova/clip-vit-large-patch14"
+  },
+  "clip_query": {
+    "label": "OpenAI CLIP 查询 / 图像预处理",
+    "repo": "openai/clip-vit-large-patch14",
+    "revision": "32bd64288804d66eefd0ccbe215aa642df71cc41",
+    "directory": "openai-clip-vit-large-patch14",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "config.json",
+        "size": 4519,
+        "sha256": "8a09b467700c58138c29d53c605b34ebc69beaadd13274a8a2af8ad2c2f4032a",
+        "ms_revision": "85f2e9ca6b2c37caffd47727f708fbc51653a8d2"
+      },
+      {
+        "remote": "model.safetensors",
+        "size": 1710540580,
+        "sha256": "a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb",
+        "ms_revision": "85f2e9ca6b2c37caffd47727f708fbc51653a8d2"
+      },
+      {
+        "remote": "preprocessor_config.json",
+        "size": 316,
+        "sha256": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd",
+        "ms_revision": "85f2e9ca6b2c37caffd47727f708fbc51653a8d2"
+      },
+      {
+        "remote": "special_tokens_map.json",
+        "size": 389,
+        "sha256": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf",
+        "ms_revision": "85f2e9ca6b2c37caffd47727f708fbc51653a8d2"
+      },
+      {
+        "remote": "tokenizer.json",
+        "size": 2224003,
+        "sha256": "a83e0809aa4c3af7208b2df632a7a69668c6d48775b3c3fe4e1b1199d1f8b8f4",
+        "ms_revision": "85f2e9ca6b2c37caffd47727f708fbc51653a8d2"
+      },
+      {
+        "remote": "tokenizer_config.json",
+        "size": 905,
+        "sha256": "deef455e52fa5e8151e339add0582e4235f066009601360999d3a9cda83b1129",
+        "ms_revision": "85f2e9ca6b2c37caffd47727f708fbc51653a8d2"
+      },
+      {
+        "remote": "merges.txt",
+        "size": 524619,
+        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+        "ms_revision": "85f2e9ca6b2c37caffd47727f708fbc51653a8d2"
+      },
+      {
+        "remote": "vocab.json",
+        "size": 961143,
+        "sha256": "3f0c4f7d2086b61b38487075278ea9ed04edb53a03cbb045b86c27190fa8fb69",
+        "ms_revision": "85f2e9ca6b2c37caffd47727f708fbc51653a8d2"
+      }
+    ],
+    "modelscope": "muse/openai-clip-vit-large-patch14"
+  },
+  "evie": {
+    "label": "EVIE 文搜图",
+    "repo": "tencent/EVIE-4.5B",
+    "revision": "498388f8f4c92af8d99fffeececd56c0a4c428d0",
+    "directory": "tencent--EVIE-4.5B",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "model.safetensors",
+        "size": 9089106240,
+        "sha256": "ef4d2da2055c8b994f7c56f2b62a17c25c2bc3aac81774292bcc106ad5e93cc8"
+      },
+      {
+        "remote": "chat_template.jinja",
+        "size": 7756,
+        "sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+      },
+      {
+        "remote": "config.json",
+        "size": 2960,
+        "sha256": "3093b2a642f3760e2482f6684651917c930c3aa8bb7efc737661bf39d3c953e6"
+      },
+      {
+        "remote": "config_sentence_transformers.json",
+        "size": 184,
+        "sha256": "9eae938324904c2984f81e8729e130c17ebb5d04ea784686073ca63ae7ba4526"
+      },
+      {
+        "remote": "modules.json",
+        "size": 580,
+        "sha256": "2b09d169b37950de5f82f835269c17883c6773d5325e6d8c6546ecf86dcc4477"
+      },
+      {
+        "remote": "processor_config.json",
+        "size": 1190,
+        "sha256": "8491710b5ac732c74396e8d52976833e2658753515421a9fd468cd7c32f7ccc7"
+      },
+      {
+        "remote": "sentence_bert_config.json",
+        "size": 649,
+        "sha256": "287ad62a0268bc80b4c9d855ac0120f9d8715817d1d27c162d7045b7b39ce072"
+      },
+      {
+        "remote": "tokenizer.json",
+        "size": 19989325,
+        "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+      },
+      {
+        "remote": "tokenizer_config.json",
+        "size": 1224,
+        "sha256": "46a919d4f4e9ccb16e435e6779b29a7a96545508cf161373fdf3ca335ea795fb"
+      },
+      {
+        "remote": "1_Dense/config.json",
+        "size": 214,
+        "sha256": "612663bb3d7f715f6542752fcf57a7d9086f278500d5f055b0006965de66d3d0"
+      },
+      {
+        "remote": "1_Dense/model.safetensors",
+        "size": 20979880,
+        "sha256": "0af96e01abcb912f81c4bd5cee1acb4460e0b97184b59f337be63cd15fc68631"
+      },
+      {
+        "remote": "2_Normalize/config.json",
+        "size": 90,
+        "sha256": "8deab78a6bd8bd56e65656193835a72ff829c9d65c4394d57032806a9df7cf6b"
+      },
+      {
+        "remote": "3_MultiVectorMask/config.json",
+        "size": 27,
+        "sha256": "5570dafa56c049528c0187959145cfe3aa879d4d4ce03a98ce37f814ec41e976"
+      },
+      {
+        "remote": "additional_chat_templates/sentence_transformers.jinja",
+        "size": 656,
+        "sha256": "f0baa4d0f76ebab47658723c5067a6793120b90ffba3bf6ba7c6c4578b5ea8c1"
+      }
+    ]
+  },
+  "omnievie": {
+    "label": "OmniEVIE 多模态搜索",
+    "repo": "tencent/OmniEVIE-4B",
+    "revision": "bb026e67fd4600b737088903df736817a45d2e50",
+    "directory": "tencent--OmniEVIE-4B",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "model.safetensors",
+        "size": 9089106240,
+        "sha256": "4ae9745b6a403a593b47c4a48ca78d02ff16e9a495880154223875d578d2cc9a"
+      },
+      {
+        "remote": "chat_template.jinja",
+        "size": 1956,
+        "sha256": "96bea55d993af1ddc0ee265e8fa7e64be48e371b3bec45d15940ac65d09d2335"
+      },
+      {
+        "remote": "config.json",
+        "size": 3036,
+        "sha256": "4cbb61b2d54ae7e6aa50781ece7b6e46ffae2f72ae28bdef1ebc4d8ed6e9065b"
+      },
+      {
+        "remote": "config_sentence_transformers.json",
+        "size": 422,
+        "sha256": "b8bf33200d8ce7ffed25830c34b5bb68721498b9c56f35937e5e41bcf8d03c38"
+      },
+      {
+        "remote": "modules.json",
+        "size": 563,
+        "sha256": "f2b07682a53da80632dc26b168fbc689f35232fdf77403e45ce5508d3f2b609a"
+      },
+      {
+        "remote": "processor_config.json",
+        "size": 1217,
+        "sha256": "c6420c5c83b775ef54535f4f88998b989bb3b2748cf71d66d0aac36122e86978"
+      },
+      {
+        "remote": "sentence_bert_config.json",
+        "size": 858,
+        "sha256": "b26e1eba8cf59974dbb7de6ffc071792c74f3dff956db2d86a287a69a8b1260a"
+      },
+      {
+        "remote": "tokenizer.json",
+        "size": 19989325,
+        "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+      },
+      {
+        "remote": "tokenizer_config.json",
+        "size": 1149,
+        "sha256": "de0f3d44f2a4c4bb415754f6d59f65b15cbdc6ab788892992665775e319951d3"
+      },
+      {
+        "remote": "1_Dense/config.json",
+        "size": 225,
+        "sha256": "74695ed0f2339c75b8759a2dcdcc84f035d54837d52aad039dc21c9a4e554213"
+      },
+      {
+        "remote": "1_Dense/model.safetensors",
+        "size": 10490024,
+        "sha256": "5eaf11d20cf3207a430beabe156f151fb1ece26921d51dbd5bd94a33275b1201"
+      },
+      {
+        "remote": "2_Normalize/config.json",
+        "size": 93,
+        "sha256": "364b410cb57b16a9bd3468fbb43d7d7595000c8c6a8f8243beb8517ac87f035e"
+      },
+      {
+        "remote": "3_MultiVectorMask/config.json",
+        "size": 111,
+        "sha256": "082bf71c2d0120bbecbc594396434f12286a9316de067167096a7e91f033f515"
+      },
+      {
+        "remote": "query_gate.safetensors",
+        "size": 1412,
+        "sha256": "f0893ab8e0cdf4096878c3a83e1eda203c67fa207127b30295fed067346dc037"
+      }
+    ]
+  },
+  "rtdetr": {
+    "label": "RT-DETR 格子 / 文字框",
+    "repo": "tori29umai/rtdetrv4-x-manga109s_v2",
+    "revision": "864c3bfb837a03ecc62557d5152a5ade5566489b",
+    "directory": "tori29umai--rtdetrv4-x-manga109s_v2",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "model.onnx",
+        "size": 250159393,
+        "sha256": "5a5c27646a2ae2e9c85671a1db30504debc9b0b816dc585235435c5e86c2c2b9",
+        "ms_revision": "5fdd7cd8cbc61a7f1bc138627c986435420e2053"
+      }
+    ],
+    "modelscope": "tori29umai/rtdetrv4-x-manga109s_v2"
+  },
+  "balloon": {
+    "label": "YOLO 气泡遮罩",
+    "repo": "ShadowB/Manga109-panel-balloon-text-yolov26-segmentation",
+    "revision": "3a860269ee0beb43ce9f31d82c7851441eb178ae",
+    "directory": ".",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "best.pt",
+        "size": 23439133,
+        "sha256": "0b4376e426fa96af3976afa6a2602421dacf2dec96ef87b4a44f5e8d4971cb6f",
+        "local": "manga_yolo26s_seg.pt"
+      }
+    ]
+  },
+  "ocr": {
+    "label": "Hayai OCR 文字识别",
+    "repo": "JustANormalTinkerer/hayai-ocr-v2.7-supernova-onnx",
+    "revision": "22f62c732573c18a5d8cc4c19fd6caab8e93178b",
+    "directory": "JustANormalTinkerer_hayai-ocr-v2.7-supernova-onnx",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "hayai_prefill_fp16.onnx",
+        "size": 303632441,
+        "sha256": "ae5336c2a02d4d3642ae5627c8baa887eeb6df90d41d0001e7cc85bbf574ca54"
+      },
+      {
+        "remote": "hayai_decode_fp16.onnx",
+        "size": 124728101,
+        "sha256": "3db27feda91ff581682e7ee2b8244c1d810c818c6d8f8f142e7ac7b519919662"
+      },
+      {
+        "remote": "hayai_onnx_config.json",
+        "size": 193,
+        "sha256": "f864080a1a5e77fc904165ec8891b13200007c0b674b6d97e2c3937c3400d600"
+      },
+      {
+        "remote": "inference_onnx.py",
+        "size": 11592,
+        "sha256": "9d53345fcecce1d1d35bf636c377419dcad1b833de5e6a777da4c1425f81c798"
+      },
+      {
+        "remote": "pos_embedding.npy",
+        "size": 786560,
+        "sha256": "1f17badc2e3b79ce56ba095ea1b9b3cd1ed4edbeaffd03f9c230a5b4d803394f"
+      },
+      {
+        "remote": "tokenizer.json",
+        "size": 1247253,
+        "sha256": "f8a0a909c628a684fe463094614e236a8b1d3609e7770f77e7beafaf1056bf13"
+      }
+    ]
+  },
+  "qwen": {
+    "label": "Qwen Image 2.1 编辑 / 生成",
+    "repo": "Comfy-Org/Qwen-Image-2.1",
+    "revision": "aacf31a6d48e707f352ecba714cee0680da3479b",
+    "directory": "qwen-image-2.1",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "vae/qwen_image_2.1_vae_bf16.safetensors",
+        "size": 675509688,
+        "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9",
+        "ms_revision": "5dc8a8352312860d67e07cc9bee310dc7ed3e55c"
+      },
+      {
+        "remote": "diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
+        "size": 7256783064,
+        "sha256": "cb74113cb03faecd79611b01fd7fd642f0aa60d6f0b95086abee214d75eaa57d",
+        "ms_revision": "5dc8a8352312860d67e07cc9bee310dc7ed3e55c"
+      },
+      {
+        "remote": "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+        "size": 9350798360,
+        "sha256": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+        "ms_revision": "5dc8a8352312860d67e07cc9bee310dc7ed3e55c"
+      }
+    ],
+    "modelscope": "Comfy-Org/Qwen-Image-2.1"
+  },
+  "control": {
+    "label": "Fun Union 局部修补",
+    "repo": "Comfy-Org/Qwen-Image-2.1",
+    "revision": "aacf31a6d48e707f352ecba714cee0680da3479b",
+    "directory": "qwen-image-2.1",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "model_patches/qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors",
+        "size": 3779298944,
+        "sha256": "07aa961570ac0e03d4ca936aecd76854d077a33cde69b5092399afba01b3715d",
+        "ms_revision": "b85fad7e67914a86469b382e1a321d1635b3caf8"
+      }
+    ],
+    "modelscope": "Comfy-Org/Qwen-Image-2.1"
+  },
+  "turbo8": {
+    "label": "Turbo 八步",
+    "repo": "Comfy-Org/Qwen-Image-2.1",
+    "revision": "aacf31a6d48e707f352ecba714cee0680da3479b",
+    "directory": "qwen-image-2.1",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "loras/qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors",
+        "size": 913314512,
+        "sha256": "208dd43250e1e01467ba190572ae2e7107a7870ec1ff026bc65f791fa1e80e95",
+        "ms_revision": "8c798285d642b81a1af415b70f2e444e809820d7"
+      }
+    ],
+    "modelscope": "Comfy-Org/Qwen-Image-2.1"
+  },
+  "pruna6": {
+    "label": "Pruna 六步",
+    "repo": "Comfy-Org/Qwen-Image-2.1",
+    "revision": "aacf31a6d48e707f352ecba714cee0680da3479b",
+    "directory": "qwen-image-2.1",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "loras/p_q_image_2.1_6_steps_v0.2_comfyui_bf16.safetensors",
+        "size": 344061256,
+        "sha256": "683877d06c234b8bd8b870855b38b914642a41d050593db7661faf57d66596b0",
+        "ms_revision": "f792cabb43917dce1ef04a68270b5487c1d0cb77"
+      }
+    ],
+    "modelscope": "Comfy-Org/Qwen-Image-2.1"
+  },
+  "outpaint": {
+    "label": "Outpaint LoRA",
+    "repo": "ausboss/Qwen-Image-2.1-Outpaint-LoRA",
+    "revision": "dca5bdc7eb328f6021f330140f64b00a820ae5cd",
+    "directory": "qwen-image-2.1",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "qwen-image-2.1-outpaint-v2.safetensors",
+        "size": 159436576,
+        "sha256": "3611a5ccae5f790405eeacf1dfb2c89285c1e4f2987b9abc88cd0161a60eca28",
+        "local": "loras/qwen-image-2.1-outpaint-v2.safetensors",
+        "ms_revision": "9a5c57921ac7a5d08803603d501cb79ad80662e0"
+      }
+    ],
+    "modelscope": "ausboss/Qwen-Image-2.1-Outpaint-LoRA"
+  },
+  "restore": {
+    "label": "Restore LoRA",
+    "repo": "ausboss/Qwen-Image-2.1-Restore-LoRA",
+    "revision": "a223f1255f4738b89b36d79c44d61740d3b3546f",
+    "directory": "qwen-image-2.1",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "qwen-image-2.1-restore.safetensors",
+        "size": 159436584,
+        "sha256": "65de4f6c2468071d5aa6ffbd82c76bfee7cc8ac28fe960e91bbca4a58f43c08c",
+        "local": "loras/qwen-image-2.1-restore.safetensors",
+        "ms_revision": "c9cfb2e6de433a59151dc8ddda7a51f442666351"
+      }
+    ],
+    "modelscope": "ausboss/Qwen-Image-2.1-Restore-LoRA"
+  },
+  "layerdiff": {
+    "label": "LayerDiff3D 人物分层",
+    "repo": "layerdifforg/seethroughv0.0.2_layerdiff3d",
+    "revision": "4477e6ce529bc6a141732e1a55a4932176db3b89",
+    "directory": "layerdifforg--seethroughv0.0.2_layerdiff3d",
+    "aliases": [],
+    "files": [
+      {
+        "remote": "model_index.json",
+        "size": 668,
+        "sha256": "694e1737bd7fadbefbd09cc26f30add5d5101ec0f877f3cc546471b130362ecf"
+      },
+      {
+        "remote": "scheduler/scheduler_config.json",
+        "size": 992,
+        "sha256": "5e6ec01fb7a66422914d3c082504d0912ba6611aa2b5c6bb1da1038bf58d423e"
+      },
+      {
+        "remote": "text_encoder/config.json",
+        "size": 561,
+        "sha256": "1dfd8a8a934ab14483bb5127bc4fe9bd26e3d8aaa6798e6ede950fee54975ebf"
+      },
+      {
+        "remote": "text_encoder/model.safetensors",
+        "size": 246144352,
+        "sha256": "e4c36502d1f3fca20e6a8db3af2ab8213bb59178a5ff77aab086f0992cd0237d"
+      },
+      {
+        "remote": "text_encoder_2/config.json",
+        "size": 571,
+        "sha256": "f441ebed4168e0fde5fbac6fee15da75d65ade0f2f497bd1f8c2ab2640dcb2dd"
+      },
+      {
+        "remote": "text_encoder_2/model.safetensors",
+        "size": 1389382688,
+        "sha256": "b361da6fb93514411949c779d3abd7684e19900a6e566eaf64ea5a3697b23a21"
+      },
+      {
+        "remote": "tokenizer/merges.txt",
+        "size": 524619,
+        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+      },
+      {
+        "remote": "tokenizer/special_tokens_map.json",
+        "size": 585,
+        "sha256": "a46982c1c09487f4ba4118d4d491a01d7e1b3a9e457662aa93f7c7159f11eaf7"
+      },
+      {
+        "remote": "tokenizer/tokenizer_config.json",
+        "size": 755,
+        "sha256": "d650e9eaa38ed46fc61c1d218f8133101c552ebf4d752d8c1707479d361943ed"
+      },
+      {
+        "remote": "tokenizer/vocab.json",
+        "size": 1059962,
+        "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+      },
+      {
+        "remote": "tokenizer_2/merges.txt",
+        "size": 524619,
+        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+      },
+      {
+        "remote": "tokenizer_2/special_tokens_map.json",
+        "size": 574,
+        "sha256": "c2d0fb8b86ad86b1f46134d4a5f93fd1e688c932a78efc8d149087c33a53ad06"
+      },
+      {
+        "remote": "tokenizer_2/tokenizer_config.json",
+        "size": 906,
+        "sha256": "a7cda9f488d12f08f294d50f65472feb1d74b2e31be386a79ec621d0212f86d9"
+      },
+      {
+        "remote": "tokenizer_2/vocab.json",
+        "size": 1059962,
+        "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+      },
+      {
+        "remote": "trans_vae/config.json",
+        "size": 139,
+        "sha256": "4dcb702898f532ecd92be3f9a6b592dd3da25331fbcc7257e3064feb9ef22b8d"
+      },
+      {
+        "remote": "trans_vae/diffusion_pytorch_model.safetensors",
+        "size": 210639792,
+        "sha256": "925ffed4df7b2f57dbb549ac1ef374a26a1ead8d247eaf054dab641f82a8e0b7"
+      },
+      {
+        "remote": "unet/config.json",
+        "size": 1985,
+        "sha256": "4eb52473870c393883bf38967b9f3c4cf0883ab86f43458e19e7d0152c6a2e1e"
+      },
+      {
+        "remote": "unet/diffusion_pytorch_model.safetensors",
+        "size": 8142919672,
+        "sha256": "05b5cd5ee2cbd7cd9c23008b7f76918cfc8e75aa0c45e7ce4cd1c741629b8f1d"
+      },
+      {
+        "remote": "vae/config.json",
+        "size": 932,
+        "sha256": "0084b76f6221d3aa992053b06249fa932bdc55b2fb1b5590560e02bda2f7821c"
+      },
+      {
+        "remote": "vae/diffusion_pytorch_model.safetensors",
+        "size": 167335590,
+        "sha256": "ce4b137acad050c9072769cfb02fdc6ecb8dc0957586db5f6fab71d18103ccc1"
+      }
+    ]
+  },
+  "marigold": {
+    "label": "Marigold 深度排序",
+    "repo": "layerdifforg/seethroughv0.0.1_marigold",
+    "revision": "4f4ffc46050b6feb764b628859968a26e76e6b6a",
+    "directory": "layerdifforg--seethroughv0.0.1_marigold",
+    "aliases": [
+      "24yearsold/seethroughv0.0.1_marigold"
+    ],
+    "files": [
+      {
+        "remote": "model_index.json",
+        "size": 499,
+        "sha256": "4afb86d401903499497af0d0d9202ecc341b321b23a42e42867e8cc50c1df4cf"
+      },
+      {
+        "remote": "scheduler/scheduler_config.json",
+        "size": 538,
+        "sha256": "5cc63ea04344def32977bf0a049a1c4b4f1453f63ce4913afca103c717cc4b5c"
+      },
+      {
+        "remote": "text_encoder/config.json",
+        "size": 556,
+        "sha256": "21b605929e6d88dab311763cc2f0c67aedc05889c143b82614ff681af234d239"
+      },
+      {
+        "remote": "text_encoder/model.safetensors",
+        "size": 680820760,
+        "sha256": "305b018799a2e1dba83e9db17654309814ff4212e40b8096b237ce2e3794a132"
+      },
+      {
+        "remote": "tokenizer/merges.txt",
+        "size": 524619,
+        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+      },
+      {
+        "remote": "tokenizer/special_tokens_map.json",
+        "size": 460,
+        "sha256": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6"
+      },
+      {
+        "remote": "tokenizer/tokenizer_config.json",
+        "size": 886,
+        "sha256": "cb591546bf1d3135b59adc6da78326e03a3d6b067c26cb81960fef8ef491708f"
+      },
+      {
+        "remote": "tokenizer/vocab.json",
+        "size": 1059962,
+        "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+      },
+      {
+        "remote": "unet/config.json",
+        "size": 1890,
+        "sha256": "0c892bfa328adef668e93abc931ba10449429c8d20e0500d28164c3ef648ff29"
+      },
+      {
+        "remote": "unet/diffusion_pytorch_model.safetensors",
+        "size": 2426482432,
+        "sha256": "baf19abcc3b59af0e9a32b19781bf062aa99ced5d6f7d661902b59b0b4e1fb29"
+      },
+      {
+        "remote": "vae/config.json",
+        "size": 919,
+        "sha256": "c96018ba17135cf0d34ddc3b73653f75393a3a0406bdc363234cda5b40ae3296"
+      },
+      {
+        "remote": "vae/diffusion_pytorch_model.safetensors",
+        "size": 167335590,
+        "sha256": "8d0c34f57abe50f323040f2366c8e22b941068dcdf53c8eb1d6fafb838afecb7"
+      }
+    ]
+  },
+  "sr": {
+    "label": "Real-ESRGAN 二倍超分",
+    "repo": "xinntao/Real-ESRGAN",
+    "directory": "anime-restoration/realesrgan",
+    "archive": {
+      "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip",
+      "sha256": "abc02804e17982a3be33675e4d471e91ea374e65b70167abc09e31acb412802d",
+      "size": 45474481,
+      "alternates": [
+        "https://api.github.com/repos/xinntao/Real-ESRGAN/releases/assets/63494469"
+      ]
+    },
+    "files": [
+      {
+        "remote": "realesrgan-ncnn-vulkan.exe",
+        "size": 6161408,
+        "sha256": "07e49f7cbb4ede01ae4dd4c399d3a7e5846e3d2085c3128eff881e55cb7b1a0c"
+      },
+      {
+        "remote": "vcomp140.dll",
+        "size": 182704,
+        "sha256": "8f72ef2e483465444b2059fc6744d6cb22cd8d8a27f6fa56befd2a42dcd0f78b"
+      },
+      {
+        "remote": "vcomp140d.dll",
+        "size": 207736,
+        "sha256": "34980f5a28002967d4f2659b10a417b1b9a242e240195947c89195083d146c53"
+      },
+      {
+        "remote": "models/realesr-animevideov3-x2.bin",
+        "size": 1247368,
+        "sha256": "548a36f9c3f4ab8da56cd3b13badf23968bee207b396dad14d04b830e5f2ab2d"
+      },
+      {
+        "remote": "models/realesr-animevideov3-x2.param",
+        "size": 3173,
+        "sha256": "b88ff4f00ebf019a7fdac17fdd45a7fd3665d37509efc5baf2e4da2e24420a04"
+      }
+    ]
+  }
+}

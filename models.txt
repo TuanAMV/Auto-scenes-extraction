@@ -4,3 +4,5 @@ models/openai-clip-vit-large-patch14 和 models/qihoo360-fg-clip2-base 用于向
 models/MCG-NJU--VideoJev-4B/snapshots/master 用于 Jev-rerank 和可选美学评分。
 models/aslakey_shot_scale 用于可选景别分析。
 models/ffmpeg/bin 包含 ffmpeg.exe、ffprobe.exe 和匹配的动态库，用于取帧、读取媒体信息和导出。
+
+漫画工作台使用 A_coreUtils/manga_studio/model_manifest.json 锁定 17 组文件的仓库、大小、SHA-256 和名称映射。在模型检查页按功能下载或校验。

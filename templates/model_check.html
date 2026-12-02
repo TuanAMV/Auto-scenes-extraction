@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模型检查与下载 · ASE</title>
+  <link rel="stylesheet" href="/assets/model_check.css">
+  <script src="/assets/model_check.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="page-head">
+    <div><h1>模型检查与下载</h1><p>按需检查和下载漫画工作台的模型。勾选所用功能需要的模型即可。</p></div>
+    <button id="refresh" type="button">重新检查</button>
+  </header>
+  <dl class="overview" aria-label="模型概况">
+    <div><dt>文件齐全</dt><dd id="ready">—</dd></div>
+    <div><dt>缺失或损坏</dt><dd id="missing">—</dd></div>
+    <div><dt>全部模型大小</dt><dd id="size">—</dd></div>
+  </dl>
+  <section class="panel" aria-labelledby="list-title">
+    <div class="toolbar">
+      <div><h2 id="list-title">本地模型</h2><p id="selection">正在读取清单…</p></div>
+      <div class="actions">
+        <button id="verify" type="button" disabled>完整校验</button>
+        <button id="install" type="button" class="primary" disabled>下载或修复</button>
+      </div>
+    </div>
+    <div id="task-panel" class="task-panel" hidden>
+      <div class="task-line"><span id="message" role="status"></span><button id="stop" type="button" hidden>停止任务</button></div>
+      <progress id="progress" max="100" value="0" hidden aria-label="任务进度"></progress>
+    </div>
+    <table>
+      <colgroup><col class="select-col"><col><col class="size-col"><col class="state-col"></colgroup>
+      <thead><tr><th class="check"><input id="all" type="checkbox" aria-label="全选模型"></th><th scope="col">模型 / 上游仓库</th><th scope="col" class="size">大小</th><th scope="col">本地状态</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="footnote">重新检查核对文件大小。完整校验会比对 SHA-256。展开模型名称可查看文件路径。</p>
+  </section>
+</main>
+</body>
+</html>

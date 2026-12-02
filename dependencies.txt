@@ -10,3 +10,5 @@ OpenCLIP、SentencePiece、Flask、guessit、winshell 和 pywin32 均安装在 p
 全部已安装发行包及其版本见 requirements-embedded.txt。可运行 python/python.exe -m pip check 检查包元数据。
 VideoJev 使用 PyTorch 推理路径。权重仓库中 XTuner 是其他 MoE 配置的可选实验后端，发布入口不启用。
 FFmpeg 命令行程序和对应动态库统一位于 models/ffmpeg/bin。
+
+漫画工作台使用随包 Python 及 requirements-manga-studio.txt 锁定的额外依赖。操作说明见 logic_explanation/manga-studio.html。

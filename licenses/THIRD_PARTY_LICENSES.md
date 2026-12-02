@@ -43,3 +43,5 @@ Observed in `python/Lib/site-packages` metadata:
 3. Model usage terms can differ from code licenses. Verify upstream model terms
    (including commercial-use restrictions, if any) before distribution.
 4. If you add or update dependencies/models, update this file and `NOTICE`.
+
+漫画工作台的上游代码许可随源码提供：ComfyUI（templates/vendor/qwen-image/ComfyUI-master/LICENSE）、ComfyUI-GGUF（同级 ComfyUI-GGUF/LICENSE）以及 See-through（templates/vendor/see_through_common/LICENSE）。权重来源及固定版本见 A_coreUtils/manga_studio/model_manifest.json，每个权重的使用条款见对应上游仓库。

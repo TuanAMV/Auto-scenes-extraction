@@ -1,4 +1,4 @@
-# Auto-scenes-extraction
+# ASE v1.4.0 · Auto-scenes-extraction
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey)
@@ -18,7 +18,7 @@
 
 ### 项目简介
 
-`Auto-scenes-extraction` 是一个本地视频场景检索工具：先把视频做成场景向量索引，再通过自然语言搜索，最后可导出命中的视频片段。
+ASE 支持本地视频场景检索、自动提纯和漫画处理。视频可以按场景建索引，再按文本搜索并导出片段。漫画工作台支持拆格、检索和图像处理。
 
 ### 核心能力
 
@@ -43,12 +43,20 @@
 
 | 入口 | 用途 | 启动 |
 |------|------|------|
+| `manga_studio_app.py` | 漫画拆格、检索与图像工作流 | `启动漫画工作台.bat` |
 | `pipeline_app.py` | 新标签模式 Web 界面（建索引 + 自动提纯搜索） | `启动自动提纯.bat` |
 | `text_search.py` | 语义检索 Web 服务（交互式单句文搜） | `启动语义搜视频.bat` |
+| `A_coreUtils/model_check_app.py` | 独立模型校验与镜像下载 | `启动模型检查.bat` |
+
+程序实现位于 `A_coreUtils/`，网页资源位于 `templates/static/`，随包分发的 ComfyUI、ComfyUI-GGUF 和 See-through 位于 `templates/vendor/`。
 
 ### 逻辑文档 (HTML, 可直接浏览器打开)
 
-[打开逻辑手册目录](logic_explanation/index.html)
+[打开逻辑手册目录](logic_explanation/index.html) · [漫画工作台使用说明、模型差别和显存](logic_explanation/manga-studio.html)
+
+首次使用时，将 `ASE v1.4.0.zip`（四个工具的主程序）和 `ASE v1.4.0 运行环境.zip`（内嵌 Python、依赖和 FFmpeg）解压到同一目录，让 `python/` 与启动 BAT 同级。已有本版配套运行环境时，更新主程序只需解压小包。
+
+模型按功能安装。没有模型也可以打开界面，执行推理时需要装齐所选功能的模型及其依赖。比如漫画拆格只需 RT-DETR，分层需要 See-through 和 Marigold。双击 `启动模型检查.bat`，勾选需要的漫画模型即可校验或下载，支持断点续传。视频索引和检索模型见 `models.txt`。
 
 | 文档 | 说明 |
 |------|------|
@@ -136,7 +144,7 @@
    - 嵌入模型（至少一个）：`openai-clip-vit-large-patch14` 或 `qihoo360-fg-clip2-base`
    - VideoJev 复核与美学评分模型：`models/MCG-NJU--VideoJev-4B/snapshots/master`
    - 景别分析模型：`aslakey_shot_scale`
-   - FFmpeg：`models/ffmpeg/bin/ffmpeg.exe`
+   - 运行环境包已提供 FFmpeg，路径为 `models/ffmpeg/bin/`。
 2. 将待处理视频放入 `videos/` 目录（或在 Web UI 中指定路径）
 3. 运行：
    - `启动自动提纯.bat` → 打开流水线界面，先建索引再执行新标签模式搜索

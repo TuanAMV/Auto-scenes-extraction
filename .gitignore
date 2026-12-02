@@ -8,5 +8,7 @@ templates/prompt_cache/
 *.lance
 output/
 ASEv*.zip
+ASE v*.zip
 python.zip
 python.zip.baiduyun.uploading.cfg
+templates/tensorrt_cache/
