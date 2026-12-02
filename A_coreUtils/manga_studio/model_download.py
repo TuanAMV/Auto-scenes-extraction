@@ -109,8 +109,9 @@ def fetch(target, spec, urls, progress=lambda count, host: None):
 def install(key, root=MODELS, progress=lambda count, name: None):
     model = MANIFEST[key]
     _, files = paths(key, root)
-    total_done = 0
-    if "archive" in model and not inventory(key, root, deep=True)["ready"]:
+    if "archive" in model:
+        if inventory(key, root, deep=True)["ready"]:
+            return
         spec = model["archive"]
         archive = root / ".downloads" / spec.get("filename", Path(spec["url"]).name)
         fetch(archive, spec, sources(model, spec), progress)
@@ -127,6 +128,7 @@ def install(key, root=MODELS, progress=lambda count, name: None):
                     raise DownloadError(f"{name} 解压校验失败")
                 os.replace(tmp, target)
         return
+    total_done = 0
     for spec, target in zip(model["files"], files):
         def report(count, host):
             progress(total_done + count, f"{host} · {target.name}")
