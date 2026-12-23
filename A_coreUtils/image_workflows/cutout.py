@@ -3,14 +3,12 @@
 import argparse
 import json
 import logging
-import sys
 import time
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from . import COMFYUI_DIR
 from .resolution import EDGE_LIMITS, limited
 
 PROMPT = (
@@ -124,7 +122,6 @@ def main():
     if not files:
         p.error("No supported input images found")
     a.output.mkdir(parents=True, exist_ok=True)
-    sys.path.insert(0, str(COMFYUI_DIR))
     import torch
     from .sampling import QwenSampler
 

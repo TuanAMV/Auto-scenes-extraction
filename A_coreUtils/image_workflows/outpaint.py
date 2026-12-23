@@ -4,12 +4,10 @@ import argparse
 import json
 import math
 from pathlib import Path
-import sys
 import time
 
 from PIL import Image, ImageChops, ImageOps
 
-from . import COMFYUI_DIR
 from .resolution import EDGE_LIMITS, limited
 
 SIDES = ("top", "bottom", "left", "right")
@@ -161,5 +159,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.negative.strip() and args.speed != "standard":
         parser.error("负面提示词需要标准模式。")
-    sys.path.insert(0, str(COMFYUI_DIR))
     generate(args, {side: getattr(args, side) for side in SIDES})

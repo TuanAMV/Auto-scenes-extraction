@@ -1194,8 +1194,8 @@ def worker_entry(job_id, job_type, config, log_path, status_path, stop_event):
         logger.complete(result)
     except JobStopped:
         logger.stopped()
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
         logger.timed(f"{job_type} failed", time.perf_counter() - job_started)
         detail = traceback.format_exc()
         logger.log(detail, "error")
-        logger.error("任务失败，详见后台 CMD")
+        logger.error(str(exc)[:500] if job_type in ("layers", "image_workflow") else "任务失败，详见后台 CMD")

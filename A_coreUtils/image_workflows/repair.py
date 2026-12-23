@@ -4,10 +4,8 @@ import argparse
 import json
 import logging
 from pathlib import Path
-import sys
 import time
 from PIL import Image, ImageChops, ImageOps
-from . import COMFYUI_DIR
 from .panel import (
     DEMO,
     MODELS,
@@ -144,7 +142,6 @@ def main():
         raise FileNotFoundError(
             "Run python -m A_coreUtils.image_workflows.install_qwen first"
         )
-    sys.path.insert(0, str(COMFYUI_DIR))
     import torch
     from .sampling import QwenSampler, padded, opaque
 

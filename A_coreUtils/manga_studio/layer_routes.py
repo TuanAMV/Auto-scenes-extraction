@@ -1,4 +1,4 @@
-"""Studio layer candidates and scoped See-through exports."""
+"""Studio candidates, Ming Layer jobs and scoped downloads, including prior exports."""
 
 import re
 from pathlib import Path
@@ -6,21 +6,19 @@ from uuid import uuid4
 
 from flask import Blueprint, abort, jsonify, request, send_file
 
+from A_coreUtils.comfy_studio import INSTALL_HINT
+from A_coreUtils.layers import settings
+
 from . import storage
 from .config import OUTPUT_ROOT, ROOT
 from .image_graph_routes import candidate_inputs, output_name
 from .image_routes import RUNS, asset, checked_id
+from .model_registry import inventory
 
 bp = Blueprint("studio_layers", __name__, url_prefix="/api/manga/layers")
 BASE = OUTPUT_ROOT / "layers"
-DEFAULTS = {
-    "resolution": 768,
-    "depth_resolution": 768,
-    "inference_steps": 30,
-    "seed": 42,
-    "tblr_split": False,
-    "low_vram": False,
-}
+DOWNLOADS = ("psd", "model_psd", "zip", "metadata", "layers_json")
+FILES = ("original", "composite", "model_preview", *DOWNLOADS)
 
 
 @bp.errorhandler(ValueError)
@@ -96,22 +94,12 @@ def remove(key):
     return jsonify(ok=True)
 
 
-def settings(data):
-    if not isinstance(data, dict) or data.keys() - DEFAULTS.keys():
-        raise ValueError("分层参数无效。")
-    opts = DEFAULTS | {k: v for k, v in data.items() if k in DEFAULTS}
-    for key in ("resolution", "depth_resolution", "inference_steps", "seed"):
-        if type(opts[key]) is not int:
-            raise ValueError("分辨率、步数和种子必须为整数。")
-    if opts["resolution"] not in (512, 768, 1024, 1280) or opts[
-        "depth_resolution"
-    ] not in (-1, 512, 768, 1024, 1280):
-        raise ValueError("分辨率无效。")
-    if not 4 <= opts["inference_steps"] <= 80 or not 0 <= opts["seed"] < 2**32:
-        raise ValueError("步数或种子超出可用范围。")
-    if any(type(opts[k]) is not bool for k in ("tblr_split", "low_vram")):
-        raise ValueError("分层选项无效。")
-    return opts
+def unavailable():
+    if not inventory("comfy_runtime")["ready"]:
+        return INSTALL_HINT
+    if not inventory("ming_layer")["ready"]:
+        return "Ming Layer 权重缺失或大小不符，请在「启动模型检查.bat」中下载修复。"
+    return None
 
 
 @bp.post("/run")
@@ -119,7 +107,11 @@ def submit():
     from .app import _jobs, _search
 
     data = request.get_json()
+    if not isinstance(data, dict):
+        return jsonify(error="请求格式无效。"), 400
     opts = settings(data.get("options", {}))
+    if reason := unavailable():
+        return jsonify(error=reason), 409
     if "asset" in data:
         path = asset(checked_id(data["asset"])) / "source.png"
         label = str(data.get("label") or "本地图片")[:180]
@@ -173,15 +165,17 @@ def result(run):
         label=data["label"],
         size=data["source_size"],
         seconds=data["elapsed_seconds"],
-        layers=[
-            {"name": l["name"], "z": l["z"], "url": f"{request.path}/layer-{i}"}
-            for i, l in enumerate(data["layers"])
+        inference=data.get("inference"),
+        options=data.get("options"),
+        model_layers=[
+            {"name": layer["name"], "z": layer["z"], "url": f"{request.path}/model-{i}"}
+            for i, layer in enumerate(data.get("model_layers", []))
         ],
-        files={
-            k: f"{request.path}/{k}"
-            for k in ("original", "composite", "psd", "model_psd", "metadata", "layers_json")
-            if data["outputs"].get(k)
-        },
+        layers=[
+            {"name": layer["name"], "z": layer["z"], "url": f"{request.path}/layer-{i}"}
+            for i, layer in enumerate(data["layers"])
+        ],
+        files={k: f"{request.path}/{k}" for k in FILES if data["outputs"].get(k)},
         psd_error=data.get("psd_error"),
     )
 
@@ -207,16 +201,17 @@ def recent():
 @bp.get("/result/<run>/<name>")
 def download(run, name):
     folder, data = manifest(run)
-    if match := re.fullmatch(r"layer-(\d{1,5})", name):
-        index = int(match[1])
-        if index >= len(data["layers"]):
+    if match := re.fullmatch(r"(layer|model)-(\d{1,5})", name):
+        layers = data["layers"] if match[1] == "layer" else data.get("model_layers", [])
+        index = int(match[2])
+        if index >= len(layers):
             abort(404)
-        target = data["layers"][index]["file"]
-    elif name in ("original", "composite", "psd", "model_psd", "metadata", "layers_json"):
+        target = layers[index]["file"]
+    elif name in FILES:
         target = data["outputs"].get(name)
     else:
         abort(404)
     path = (ROOT / target).resolve() if target else None
     if not path or not path.is_relative_to(folder.resolve()) or not path.is_file():
         abort(404)
-    return send_file(path, as_attachment=name in ("psd", "model_psd", "metadata", "layers_json"))
+    return send_file(path, as_attachment=name in DOWNLOADS)

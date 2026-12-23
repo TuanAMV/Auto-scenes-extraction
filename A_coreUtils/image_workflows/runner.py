@@ -6,7 +6,6 @@ import time
 from pathlib import Path
 
 from PIL import Image, ImageChops
-from . import COMFYUI_DIR
 
 DENOISE = (
     "Remove sensor noise and JPEG artifacts from image 1. Preserve the original "
@@ -27,13 +26,15 @@ DIRECT_LINES = (
 )
 
 
-def generative(image, options, folder, task, report, sampler=None):
+def generative(image, options, palette, task, report, sampler=None):
     import torch
-    from .sampling import QwenSampler, opaque, with_lora
-    from .models import model_file
-    from .colorize import fit_grid, keep_ink, PROMPT
 
-    guide = fit_grid(image.convert("RGB"), 720000, options["edge"])
+    from .colorize import PROMPT, fit_grid
+    from .models import model_file
+    from .sampling import QwenSampler, opaque, with_lora
+
+    source = opaque(image) if task == "color" else image.convert("RGB")
+    guide = fit_grid(source, 720000, options["edge"])
     sampler = sampler or QwenSampler(options["speed"])
     if task == "denoise" and options["method"] == "restore" and options["lora_weight"] > 0:
         # A graph can reuse this sampler for later nodes without the restoration adapter.
@@ -46,8 +47,7 @@ def generative(image, options, folder, task, report, sampler=None):
         sampler.adapters.append(adapter)
     reference = None
     if task == "color":
-        with Image.open(folder / "reference.png") as ref:
-            reference = fit_grid(ref.convert("RGB"), 350000, options["edge"])
+        reference = fit_grid(opaque(palette), 350000, options["edge"])
     prompt = {"color": PROMPT, "denoise": DENOISE, "remove_lines": DIRECT_LINES}[task] + " " + options["prompt"]
     # Comfy mutates and offloads model parameters between batch inputs. Inference
     # tensors do not carry the version counters required by those operations.
@@ -63,9 +63,7 @@ def generative(image, options, folder, task, report, sampler=None):
             palette_reference=reference,
         )
     color = opaque(raw).resize(image.size, Image.Resampling.BICUBIC)
-    if task == "color":
-        color = keep_ink(image, color)
-    elif task == "denoise":
+    if task == "denoise":
         color = Image.blend(image.convert("RGB"), color, options["strength"])
     elif task == "remove_lines":
         red, green, blue = image.convert("RGB").split()
@@ -105,7 +103,6 @@ def run(folder):
     image = Image.open(folder / "source.png")
     start = time.perf_counter()
     report = {}
-    sys.path.insert(0, str(COMFYUI_DIR))
     if task == "descreen":
         from .descreen import descreen
 
@@ -120,7 +117,8 @@ def run(folder):
     elif task == "enhance":
         result = enhance_image(image, opts, report)
     elif task == "colorize":
-        result = generative(image, opts, folder, "color", report)
+        with Image.open(folder / "reference.png") as palette:
+            result = generative(image, opts, palette, "color", report)
     elif task == "lines":
         result = generative(image, opts, None, "remove_lines", report)
     else:

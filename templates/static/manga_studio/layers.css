@@ -1,11 +1,19 @@
 .ly-controls,.ly-fields,#lyGallery{display:grid;gap:14px}
 .ly-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:start}
 .ly-controls>*,#lyResults{min-width:0;padding:16px;border:1px solid var(--line,#d4ddd6);border-radius:10px}
-.ly :is(h2,h3){margin-top:0}.ly-fields{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+.ly :is(h2,h3){margin-top:0}.ly-fields{grid-template-columns:repeat(auto-fit,minmax(105px,1fr));margin-bottom:12px}
 .ly-fields label{display:grid;gap:5px}.ly input:not([type=checkbox]),.ly select{width:100%;min-width:0}
-#lyPreview{display:block;max-height:255px;max-width:100%;object-fit:contain;margin:12px auto}
+#lyPreview{display:block;max-height:300px;max-width:100%;object-fit:contain;margin:12px auto}
+#lyPlan{display:block;width:100%;resize:vertical;border:1px solid var(--line);border-radius:6px;margin-top:6px;padding:9px;line-height:1.55}
+.ly .help{font-size:13px;color:var(--muted);line-height:1.6}
+#layerSources[hidden]{display:none}
+#lyUpload::file-selector-button{border:0;border-radius:7px;padding:8px 12px;background:var(--accent-soft);color:var(--accent-strong);cursor:pointer;margin-right:10px}
+#lyCount{float:right}#lyStatus:empty{display:none}#lyPlan:invalid{border-color:#ba5435}
+#lyModes button[aria-pressed=true],#layerSources button[aria-pressed=true]{background:var(--accent);color:white}
+#lyDownloads a{border:1px solid var(--line);border-radius:6px;padding:7px 10px;text-decoration:none}
+.ly a{color:var(--accent)}#lyDownloads a:hover{background:#eef8f6}
 .ly [hidden]{display:none!important}.ly .checkline{margin:9px 0}#lyResults{margin-top:16px}
 .ly-actions,#layerSources{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 #lyGallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
 #lyGallery figure{min-width:0;margin:0}#lyGallery img{display:block;width:100%;height:145px;object-fit:contain;border-radius:7px;background:repeating-conic-gradient(#ecece8 0 25%,#fafafa 0 50%) 0 0/16px 16px}
-#lyGallery figcaption{overflow-wrap:anywhere;margin-top:5px}#layerSources button[aria-pressed=true]{font-weight:700;text-decoration:underline}
+#lyGallery figcaption{overflow-wrap:anywhere;margin-top:5px;font-size:13px}

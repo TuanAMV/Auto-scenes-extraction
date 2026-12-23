@@ -26,7 +26,7 @@ ASE 支持本地视频和漫画检索。视频可以按场景建索引，再按�
 
 - **找画面。** 可给整页或单格建索引，把命中结果加入候选片单。Haruka 适合按标签筛选，CLIP 适合快速初筛。要在多格整页中找某个动作或局部细节，EVIE 和 OmniEVIE 通常比 CLIP 更准，建索引和查询也更慢。用文字描述查找可选 EVIE，用参考图或图文组合查找可选 OmniEVIE。
 - **拆格与提取台词。** RT-DETR 从整页裁出分格和文字框。YOLO 可为单格里的对话气泡生成遮罩，Hayai OCR 可识别文字框，按阅读顺序将每页台词写入 `script.json`。
-- **修图与导出分层。** Qwen 支持去效果线、遮罩修补、扩图和参考图上色。需要分层编辑时，See-through 拆出部件，Marigold 估计遮挡前后关系，可导出透明 PNG 和 PSD。
+- **修图与导出分层。** Qwen 支持去效果线、遮罩修补、扩图和参考图上色。单图和批量上色直接采用模型输出，恢复原图尺寸和透明度。Ming Image 0.2 Design Layer 可自动分层或按描述拆成 2–12 层，支持透明 PNG、ZIP、原像素 PSD 和模型补全 PSD。
 
 双击独立的 `启动模型检查.bat` 可按功能校验或下载模型与运行组件。只做拆格时，安装 RT-DETR 即可；视频抽帧和导出还需要 FFmpeg。各模型的用途和显存需求见[漫画工作台使用说明](logic_explanation/manga-studio.html)。
 
@@ -58,7 +58,7 @@ ASE 支持本地视频和漫画检索。视频可以按场景建索引，再按�
 | `text_search.py` | 语义检索 Web 服务（交互式单句文搜） | `启动语义搜视频.bat` |
 | `A_coreUtils/model_check_app.py` | 独立模型校验与镜像下载 | `启动模型检查.bat` |
 
-程序实现位于 `A_coreUtils/`，网页资源位于 `templates/static/`，随包分发的 ComfyUI、ComfyUI-GGUF 和 See-through 位于 `templates/vendor/`。
+程序实现位于 `A_coreUtils/`，网页资源位于 `templates/static/`。Qwen 和 Ming 共用固定的 ComfyUI 0.49.3 推理引擎，使用 ASE 自带的 Python 子进程离线运行，无需另开 ComfyUI 界面或服务，不自动更新。
 
 ### 逻辑文档 (HTML, 可直接浏览器打开)
 
@@ -66,7 +66,11 @@ ASE 支持本地视频和漫画检索。视频可以按场景建索引，再按�
 
 首次使用时，将 `ASE v1.4.0.zip`（四个工具的主程序）和 `ASE v1.4.0 运行环境.zip`（内嵌 Python、依赖和 FFmpeg）解压到同一目录，让 `python/` 与启动 BAT 同级。已有本版配套运行环境时，更新主程序只需解压小包。
 
-模型按功能安装。没有模型也可以打开界面，执行推理时需要装齐所选功能的模型及其依赖。比如漫画拆格只需 RT-DETR，分层需要 See-through 和 Marigold。双击 `启动模型检查.bat`，勾选需要的模型或运行组件即可校验或下载，支持断点续传；视频抽帧和导出依赖 FFmpeg。视频索引和检索模型见 `models.txt`。
+双击 `启动模型检查.bat`，勾选需要的模型或运行组件，点击「下载或修复」。支持断点续传和 SHA-256 校验。没有模型也能打开界面。漫画拆格只需 RT-DETR；视频抽帧和导出依赖 FFmpeg。视频索引和检索模型见 `models.txt`。
+
+- **首次使用或从旧版升级**：Qwen 图像工作流和 Ming 分层都要勾选「ComfyUI 0.49.3 · Qwen / Ming 共用引擎」（约 99.4 MiB）。引擎和两个 Windows 组件装在 `models/ComfyUI-0.49.3/`，只需安装一次。
+- **Qwen**：沿用已有的 Qwen Image 2.1 权重和所选功能的 LoRA。上色不再把原稿墨线叠回模型结果。
+- **Ming 分层**：另选「Ming Image 0.2 Design Layer · 图像分层」（约 29.87 GiB），替代旧版 See-through LayerDiff3D 和 Marigold。旧权重无需再次下载，已有分层结果仍可预览和下载。
 
 | 文档 | 说明 |
 |------|------|
@@ -178,7 +182,7 @@ Run `启动漫画工作台.bat`, open `http://127.0.0.1:7865/manga-studio` and s
 
 - **Find a scene.** Search pages or panels and collect matches in a shortlist. Use Haruka for tags and CLIP for a quick first pass. EVIE and OmniEVIE usually find details on busy, multi-panel pages more accurately than CLIP, but take longer to index and search. Use EVIE with a text description or OmniEVIE with a reference image and optional text.
 - **Extract panels and dialogue.** RT-DETR crops panels and text regions from each page. YOLO creates speech balloon masks for individual panels. Hayai OCR reads the text crops and writes each page’s dialogue to `script.json` in reading order.
-- **Edit and export artwork.** Qwen can remove motion lines, repair masked areas, extend a panel or color it from a reference image. See-through separates parts and Marigold estimates their depth order for transparent PNG and layered PSD export.
+- **Edit and export artwork.** Qwen can remove motion lines, repair masked areas, extend a panel or color it from a reference image. Single and batch colorization use the model output without overlaying the original ink. Ming Image 0.2 Design Layer replaces the old two-model layer pipeline. It produces 2–12 transparent layers with optional descriptions, ZIP export and both source-pixel and generated PSD files.
 
 Run `启动模型检查.bat` to verify or download the models and runtime components for your task. Panel detection needs only RT-DETR; video extraction and export also need FFmpeg. See the [Manga Studio guide (Chinese)](logic_explanation/manga-studio.html) for model choices and VRAM requirements.
 
@@ -198,6 +202,8 @@ Run `启动模型检查.bat` to verify or download the models and runtime compon
 | `A_coreUtils/model_check_app.py` | Verify and download manga models and runtime components | `启动模型检查.bat` |
 | `pipeline_app.py` | New Label Mode pipeline (indexing + auto search & export) | `启动自动提纯.bat` |
 | `text_search.py` | Semantic search service (interactive text-to-video) | `启动语义搜视频.bat` |
+
+For Qwen or Ming, run `启动模型检查.bat` and select the shared **ComfyUI 0.49.3** runtime (99.4 MiB) plus the required weights. The runtime includes two pinned Windows binary packages and runs offline in a child process, with no ComfyUI server, GUI or automatic updates. Existing Qwen weights remain usable. For layers, select **Ming Image 0.2 Design Layer** (29.87 GiB).
 
 ### Deep-Dive Docs (HTML, open in browser)
 

@@ -184,27 +184,16 @@ def outpaint(runtime, inputs, p):
 
 
 def colorize(runtime, inputs, p):
-    import torch
-    from .sampling import opaque
-    from .colorize import fit_grid, keep_ink, PROMPT
+    from .runner import generative
 
-    src = inputs["image"]
-    guide = fit_grid(opaque(src), 720000, int(p["edge"]))
-    ref = fit_grid(opaque(inputs["reference"]), 350000, int(p["edge"]))
-    with torch.no_grad():
-        raw = runtime.model(p["speed"]).draw(
-            "color",
-            guide,
-            PROMPT + " " + p["prompt"],
-            p["negative"],
-            p["seed"],
-            p["steps"],
-            reference=guide,
-            palette_reference=ref,
-        )
-    result = keep_ink(src, opaque(raw).resize(src.size, Image.Resampling.LANCZOS))
-    if "A" in src.getbands():
-        result.putalpha(src.getchannel("A"))
+    result = generative(
+        inputs["image"],
+        {**p, "edge": int(p["edge"])},
+        inputs["reference"],
+        "color",
+        {},
+        sampler=runtime.model(p["speed"]),
+    )
     return {"image": result}
 
 

@@ -26,6 +26,9 @@ def _layouts(model, root):
 
 def paths(key, root=MODELS):
     model = MANIFEST[key]
+    if key == "comfy_runtime":
+        base = root / model["directory"]
+        return base, [base / f["remote"] for f in model["files"]]
     best_count = -1
     best = None
     for base, upstream_names in dict.fromkeys(_layouts(model, root)):
@@ -85,6 +88,12 @@ def inventory(key, root=MODELS, deep=False):
         if missing is None or len(candidate) < len(missing):
             missing = candidate
     assert missing is not None
+    if key == "comfy_runtime" and not missing:
+        from A_coreUtils.comfy_studio.packages import check_engine
+
+        if broken := check_engine(base, model, deep=deep):
+            missing = [f"ComfyUI 需要修复：{broken}"]
+            matched = False
     size = sum(f["size"] for f in model["files"])
     return dict(key=key, label=model["label"], repo=model["repo"], directory=str(base),
                 files=len(files), size=size,

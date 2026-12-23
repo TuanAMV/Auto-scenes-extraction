@@ -18,6 +18,8 @@ class DownloadError(RuntimeError):
 def sources(model, spec):
     if "archive" in model:
         return [model["archive"]["url"], *model["archive"].get("alternates", [])]
+    if "url" in spec:
+        return [spec["url"]]
     repo = model["repo"]
     name = quote(spec["remote"])
     urls = []
@@ -135,3 +137,10 @@ def install(key, root=MODELS, progress=lambda count, name: None):
         fetch(target, spec, sources(model, spec), report)
         total_done += spec["size"]
         progress(total_done, target.name)
+    if key == "comfy_runtime":
+        from A_coreUtils.comfy_studio import gpu_slot
+        from A_coreUtils.comfy_studio.packages import check_engine
+
+        with gpu_slot():
+            check_engine(root / model["directory"], model, repair=True,
+                         progress=lambda name: progress(total_done, name))

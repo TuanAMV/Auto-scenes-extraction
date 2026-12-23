@@ -20,4 +20,4 @@ Primary upstream projects:
 
 For a consolidated list, see THIRD_PARTY_LICENSES.md.
 
-Manga Studio uses ComfyUI, ComfyUI-GGUF and See-through source code. Their original licenses accompany the vendor directories.
+Manga Studio uses a pinned ComfyUI image runtime installed via Model Check. Its upstream LICENSE is in models/ComfyUI-0.49.3/engine/. The bundled ComfyUI-GGUF license remains in templates/vendor/qwen-image/ComfyUI-GGUF/.

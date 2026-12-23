@@ -44,4 +44,4 @@ Observed in `python/Lib/site-packages` metadata:
    (including commercial-use restrictions, if any) before distribution.
 4. If you add or update dependencies/models, update this file and `NOTICE`.
 
-漫画工作台的上游代码许可随源码提供：ComfyUI（templates/vendor/qwen-image/ComfyUI-master/LICENSE）、ComfyUI-GGUF（同级 ComfyUI-GGUF/LICENSE）以及 See-through（templates/vendor/see_through_common/LICENSE）。权重来源及固定版本见 A_coreUtils/manga_studio/model_manifest.json，每个权重的使用条款见对应上游仓库。
+漫画工作台通过模型检查安装 [ComfyUI 0.49.3](https://github.com/Comfy-Org/ComfyUI/tree/a75193d3fb7218b5bc53d8be6f2542a6cbcc5def)，安装后的许可位于 `models/ComfyUI-0.49.3/engine/LICENSE`。同目录保留 comfy-aimdo 和 comfy-kitchen 的 wheel 元数据及许可。随包提供的 ComfyUI-GGUF 许可位于 `templates/vendor/qwen-image/ComfyUI-GGUF/LICENSE`。运行组件、Qwen 和 Ming Layer 权重来源及固定版本见 `A_coreUtils/manga_studio/model_manifest.json`，各权重的使用条款见对应上游仓库。

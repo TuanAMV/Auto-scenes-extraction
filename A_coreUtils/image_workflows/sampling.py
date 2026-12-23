@@ -4,6 +4,10 @@ import time
 import numpy as np
 from PIL import Image
 import torch
+from A_coreUtils.comfy_studio import activate
+
+activate()
+
 from comfy import sd, sample, utils
 import folder_paths
 from comfy_extras.nodes_model_patch import (

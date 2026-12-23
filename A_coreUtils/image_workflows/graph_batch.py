@@ -9,7 +9,6 @@ import time
 import traceback
 
 from PIL import Image, ImageOps
-from . import COMFYUI_DIR
 from .graph import compile_graph
 from .graph_nodes import Runtime, execute
 
@@ -40,7 +39,6 @@ def write_json(path, value):
 
 
 def run(folder):
-    sys.path.insert(0, str(COMFYUI_DIR))
     graph, required = compile_graph(
         json.loads((folder / "graph.json").read_text("utf8"))
     )

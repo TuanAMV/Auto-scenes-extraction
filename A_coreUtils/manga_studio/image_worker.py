@@ -1,10 +1,12 @@
-"""Run Qwen in a child of the Studio interpreter so a job can be cancelled."""
+"""Run image workflows with the same offline runtime as Ming Layer."""
 
 import json
 import os
 import subprocess
-import sys
-from .config import ROOT, OUTPUT_ROOT
+
+from A_coreUtils.comfy_studio import OFFLINE, PYTHON, gpu_slot
+
+from .config import OUTPUT_ROOT, ROOT
 from .workers import JobStopped
 
 
@@ -19,13 +21,14 @@ def execute(config, logger, stop_event):
         else "A_coreUtils.image_workflows.runner"
     )
     last = None
-    with log.open("wb") as stream:
+    with gpu_slot(), log.open("wb") as stream:
         proc = subprocess.Popen(
-            [sys.executable, "-m", module, str(folder)],
+            [str(PYTHON), "-B", "-m", module, str(folder)],
             cwd=ROOT,
             stdout=stream,
             stderr=subprocess.STDOUT,
-            env={**os.environ, "PYTHONUTF8": "1"},
+            env={**os.environ, **OFFLINE, "PYTHONUTF8": "1"},
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         try:
             while proc.poll() is None:
@@ -43,6 +46,7 @@ def execute(config, logger, stop_event):
                     if os.name == "nt":
                         subprocess.run(
                             ["taskkill", "/pid", str(proc.pid), "/t", "/f"],
+                            check=False,
                             capture_output=True,
                         )
                     else:
@@ -60,4 +64,4 @@ def execute(config, logger, stop_event):
     report = json.loads((folder / "report.json").read_text("utf8"))
     if graph:
         return dict(run=folder.name, **report)
-    return dict(run=folder.name, size=report["size"], seconds=report["seconds"])
+    return {"run": folder.name, "size": report["size"], "seconds": report["seconds"]}

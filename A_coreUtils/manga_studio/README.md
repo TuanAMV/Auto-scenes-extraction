@@ -9,7 +9,12 @@
 
 双击发布根目录的 `启动漫画工作台.bat`，打开 <http://127.0.0.1:7865/manga-studio>。双击根目录的 `启动模型检查.bat` 打开独立的模型检查与下载工具。安装、显存与模型用途见[逻辑手册](../../logic_explanation/manga-studio.html)。
 
+Qwen 和 Ming 使用同一套固定版 ComfyUI 0.49.3。首次安装或升级时在模型检查页勾选共用引擎和所需模型，点击「下载或修复」。推理子进程使用 ASE 自带 Python，离线加载 `models/ComfyUI-0.49.3/engine/`，不启动 ComfyUI 服务，不自动更新。
+
 ## 页面
+
+- **参考图上色**：单图和批量均直接使用模型输出，恢复原图尺寸和透明度。
+- **[Ming 分层](http://127.0.0.1:7865/manga-studio#layers)**：支持本地上传、搜索候选或工作流成图。默认 4 层，描述从前景写到背景，也可留空。支持下载原像素 PSD、模型补全 PSD、透明 PNG 和图层 ZIP。
 
 - **Frame / Mask**：RT-DETRv4-X 只在“原图”上逐页检测 frame，按原图分组写出裁切图并注册为新的“Frame 拆分”图片类型；可同时检测 text，相关 crop 按 SHA1 去重。YOLO26s-seg 只处理 Frame 拆分结果，检测 balloon 并生成黑白/彩色遮罩 PNG + manifest。
 - **向量化**：Haruka 标签、CLIP、EVIE、OmniEVIE；可展开参数面板设置 Haruka Provider/阈值、CLIP Batch/读图线程、EVIE/Omni 图像长边/维度。任务在独立进程运行，页面提供进度/日志/停止。

@@ -320,6 +320,33 @@
       }
     ]
   },
+  "comfy_runtime": {
+    "label": "ComfyUI 0.49.3 · Qwen / Ming 共用引擎",
+    "component": "runtime",
+    "repo": "Comfy-Org/ComfyUI",
+    "revision": "a75193d3fb7218b5bc53d8be6f2542a6cbcc5def",
+    "directory": "ComfyUI-0.49.3",
+    "files": [
+      {
+        "remote": "ComfyUI-0.49.3.zip",
+        "url": "https://codeload.github.com/Comfy-Org/ComfyUI/zip/a75193d3fb7218b5bc53d8be6f2542a6cbcc5def",
+        "size": 14031105,
+        "sha256": "1d424705f3bd31944d2b1a4e994ee14e2401962661a0e9c4076a05953fbc0c6e"
+      },
+      {
+        "remote": "comfy_aimdo-0.6.2-cp39-abi3-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/0c/97/271fc9f367758db4c169e7882be840464cc9bbaf7ba97372f06207642d47/comfy_aimdo-0.6.2-cp39-abi3-win_amd64.whl",
+        "size": 284462,
+        "sha256": "912ad7a9a3548ac1dbd7717563d1b752afefa60a22f2680b82a21f5a7de66e60"
+      },
+      {
+        "remote": "comfy_kitchen-0.2.44-cp311-cp311-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/54/87/6f4f4613a10fd764084201583c80e5076f5777cdf65715f412bba9481518/comfy_kitchen-0.2.44-cp311-cp311-win_amd64.whl",
+        "size": 89935294,
+        "sha256": "25925d91c9c838caaf7fd15ea6c3f2fe31edfb2a19c6ccd4916e230334e8bba5"
+      }
+    ]
+  },
   "qwen": {
     "label": "Qwen Image 2.1 编辑 / 生成",
     "repo": "Comfy-Org/Qwen-Image-2.1",
@@ -430,183 +457,30 @@
     ],
     "modelscope": "ausboss/Qwen-Image-2.1-Restore-LoRA"
   },
-  "layerdiff": {
-    "label": "LayerDiff3D 人物分层",
-    "repo": "layerdifforg/seethroughv0.0.2_layerdiff3d",
-    "revision": "4477e6ce529bc6a141732e1a55a4932176db3b89",
-    "directory": "layerdifforg--seethroughv0.0.2_layerdiff3d",
-    "aliases": [],
+  "ming_layer": {
+    "label": "Ming Image 0.2 Design Layer · 图像分层",
+    "repo": "Comfy-Org/Ming-Image",
+    "modelscope": "Comfy-Org/Ming-Image",
+    "revision": "6d403d8d73dcad7de33d60c856ceeb1e6a90e591",
+    "directory": "Comfy-Org--Ming-Image/snapshots/master",
     "files": [
       {
-        "remote": "model_index.json",
-        "size": 668,
-        "sha256": "694e1737bd7fadbefbd09cc26f30add5d5101ec0f877f3cc546471b130362ecf"
+        "remote": "diffusion_models/ming_image_0.2_design_layer_bf16.safetensors",
+        "size": 12309874192,
+        "sha256": "bc34dde58843b8c43e2969b79ce6178a4c21472494a05db6912dfc252b381113",
+        "ms_revision": "cf21d6f8a2f741279b253c053a864338555966ab"
       },
       {
-        "remote": "scheduler/scheduler_config.json",
-        "size": 992,
-        "sha256": "5e6ec01fb7a66422914d3c082504d0912ba6611aa2b5c6bb1da1038bf58d423e"
+        "remote": "text_encoders/ming_image_0.2_ling_mini_2.0_layer_int8_convrot.safetensors",
+        "size": 19507670525,
+        "sha256": "7fa50b3b2eafc0013a0d5eeade692007f841218c751893c0944f9f318253edca",
+        "ms_revision": "cf21d6f8a2f741279b253c053a864338555966ab"
       },
       {
-        "remote": "text_encoder/config.json",
-        "size": 561,
-        "sha256": "1dfd8a8a934ab14483bb5127bc4fe9bd26e3d8aaa6798e6ede950fee54975ebf"
-      },
-      {
-        "remote": "text_encoder/model.safetensors",
-        "size": 246144352,
-        "sha256": "e4c36502d1f3fca20e6a8db3af2ab8213bb59178a5ff77aab086f0992cd0237d"
-      },
-      {
-        "remote": "text_encoder_2/config.json",
-        "size": 571,
-        "sha256": "f441ebed4168e0fde5fbac6fee15da75d65ade0f2f497bd1f8c2ab2640dcb2dd"
-      },
-      {
-        "remote": "text_encoder_2/model.safetensors",
-        "size": 1389382688,
-        "sha256": "b361da6fb93514411949c779d3abd7684e19900a6e566eaf64ea5a3697b23a21"
-      },
-      {
-        "remote": "tokenizer/merges.txt",
-        "size": 524619,
-        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
-      },
-      {
-        "remote": "tokenizer/special_tokens_map.json",
-        "size": 585,
-        "sha256": "a46982c1c09487f4ba4118d4d491a01d7e1b3a9e457662aa93f7c7159f11eaf7"
-      },
-      {
-        "remote": "tokenizer/tokenizer_config.json",
-        "size": 755,
-        "sha256": "d650e9eaa38ed46fc61c1d218f8133101c552ebf4d752d8c1707479d361943ed"
-      },
-      {
-        "remote": "tokenizer/vocab.json",
-        "size": 1059962,
-        "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
-      },
-      {
-        "remote": "tokenizer_2/merges.txt",
-        "size": 524619,
-        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
-      },
-      {
-        "remote": "tokenizer_2/special_tokens_map.json",
-        "size": 574,
-        "sha256": "c2d0fb8b86ad86b1f46134d4a5f93fd1e688c932a78efc8d149087c33a53ad06"
-      },
-      {
-        "remote": "tokenizer_2/tokenizer_config.json",
-        "size": 906,
-        "sha256": "a7cda9f488d12f08f294d50f65472feb1d74b2e31be386a79ec621d0212f86d9"
-      },
-      {
-        "remote": "tokenizer_2/vocab.json",
-        "size": 1059962,
-        "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
-      },
-      {
-        "remote": "trans_vae/config.json",
-        "size": 139,
-        "sha256": "4dcb702898f532ecd92be3f9a6b592dd3da25331fbcc7257e3064feb9ef22b8d"
-      },
-      {
-        "remote": "trans_vae/diffusion_pytorch_model.safetensors",
-        "size": 210639792,
-        "sha256": "925ffed4df7b2f57dbb549ac1ef374a26a1ead8d247eaf054dab641f82a8e0b7"
-      },
-      {
-        "remote": "unet/config.json",
-        "size": 1985,
-        "sha256": "4eb52473870c393883bf38967b9f3c4cf0883ab86f43458e19e7d0152c6a2e1e"
-      },
-      {
-        "remote": "unet/diffusion_pytorch_model.safetensors",
-        "size": 8142919672,
-        "sha256": "05b5cd5ee2cbd7cd9c23008b7f76918cfc8e75aa0c45e7ce4cd1c741629b8f1d"
-      },
-      {
-        "remote": "vae/config.json",
-        "size": 932,
-        "sha256": "0084b76f6221d3aa992053b06249fa932bdc55b2fb1b5590560e02bda2f7821c"
-      },
-      {
-        "remote": "vae/diffusion_pytorch_model.safetensors",
-        "size": 167335590,
-        "sha256": "ce4b137acad050c9072769cfb02fdc6ecb8dc0957586db5f6fab71d18103ccc1"
-      }
-    ]
-  },
-  "marigold": {
-    "label": "Marigold 深度排序",
-    "repo": "layerdifforg/seethroughv0.0.1_marigold",
-    "revision": "4f4ffc46050b6feb764b628859968a26e76e6b6a",
-    "directory": "layerdifforg--seethroughv0.0.1_marigold",
-    "aliases": [
-      "24yearsold/seethroughv0.0.1_marigold"
-    ],
-    "files": [
-      {
-        "remote": "model_index.json",
-        "size": 499,
-        "sha256": "4afb86d401903499497af0d0d9202ecc341b321b23a42e42867e8cc50c1df4cf"
-      },
-      {
-        "remote": "scheduler/scheduler_config.json",
-        "size": 538,
-        "sha256": "5cc63ea04344def32977bf0a049a1c4b4f1453f63ce4913afca103c717cc4b5c"
-      },
-      {
-        "remote": "text_encoder/config.json",
-        "size": 556,
-        "sha256": "21b605929e6d88dab311763cc2f0c67aedc05889c143b82614ff681af234d239"
-      },
-      {
-        "remote": "text_encoder/model.safetensors",
-        "size": 680820760,
-        "sha256": "305b018799a2e1dba83e9db17654309814ff4212e40b8096b237ce2e3794a132"
-      },
-      {
-        "remote": "tokenizer/merges.txt",
-        "size": 524619,
-        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
-      },
-      {
-        "remote": "tokenizer/special_tokens_map.json",
-        "size": 460,
-        "sha256": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6"
-      },
-      {
-        "remote": "tokenizer/tokenizer_config.json",
-        "size": 886,
-        "sha256": "cb591546bf1d3135b59adc6da78326e03a3d6b067c26cb81960fef8ef491708f"
-      },
-      {
-        "remote": "tokenizer/vocab.json",
-        "size": 1059962,
-        "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
-      },
-      {
-        "remote": "unet/config.json",
-        "size": 1890,
-        "sha256": "0c892bfa328adef668e93abc931ba10449429c8d20e0500d28164c3ef648ff29"
-      },
-      {
-        "remote": "unet/diffusion_pytorch_model.safetensors",
-        "size": 2426482432,
-        "sha256": "baf19abcc3b59af0e9a32b19781bf062aa99ced5d6f7d661902b59b0b4e1fb29"
-      },
-      {
-        "remote": "vae/config.json",
-        "size": 919,
-        "sha256": "c96018ba17135cf0d34ddc3b73653f75393a3a0406bdc363234cda5b40ae3296"
-      },
-      {
-        "remote": "vae/diffusion_pytorch_model.safetensors",
-        "size": 167335590,
-        "sha256": "8d0c34f57abe50f323040f2366c8e22b941068dcdf53c8eb1d6fafb838afecb7"
+        "remote": "vae/ming_image_vae_bf16.safetensors",
+        "size": 253816696,
+        "sha256": "7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a",
+        "ms_revision": "cf21d6f8a2f741279b253c053a864338555966ab"
       }
     ]
   },

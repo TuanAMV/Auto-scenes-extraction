@@ -13,18 +13,80 @@ function element(tag,text) {
   if (text != null) node.textContent = text;
   return node;
 }
+function renderResult(result) {
+  const {files, model_layers: generated=[], inference: info} = result;
+  const count = generated.length || result.layers.length;
+  const stats = [result.label, result.size.join(" × "), count+" 层", result.seconds+" 秒"];
+  if (info) stats.push("种子 "+info.seed,"显存峰值 "+info.peak_gib+" GiB");
+  $("lySummary").textContent = stats.join(" · ");
+  const downloads = $("lyDownloads");
+  downloads.replaceChildren();
+  for (const [key,label] of [
+    ["model_psd","模型补全 PSD"],["psd",files.original ? "原像素 PSD" : "下载 PSD"],
+    ["zip","Ming 图层 ZIP"],["composite","合成预览 PNG"],["layers_json","图层清单"]
+  ]) {
+    if (!files[key]) continue;
+    const a = element("a",label);
+    a.href=files[key]; a.download=""; downloads.append(a);
+  }
+  if (result.psd_error) downloads.append(element("span","PSD 导出失败："+result.psd_error));
+  $("lyResultHelp").hidden = !files.original;
+  $("lyModes").hidden = !generated.length;
+  function gallery(model) {
+    $("lyGenerated").setAttribute("aria-pressed",String(model));
+    $("lyVisible").setAttribute("aria-pressed",String(!model));
+    const target=$("lyGallery");
+    target.replaceChildren();
+    const preview = model ? {name:"Ming 整图预览",url:files.model_preview}
+                          : {name:"图层合成",url:files.composite};
+    const layers = [preview,...(model ? generated : result.layers).slice().reverse()];
+    if (files.original) layers.unshift({name:"本次输入原图",url:files.original});
+    for (const layer of layers) {
+      const f=element("figure"), a=element("a"), im=element("img");
+      im.loading="lazy";im.alt=layer.name;im.src=layer.url;a.href=layer.url;
+      a.target="_blank";a.rel="noopener";a.append(im);
+      const name = layer.name==="Source remainder" ? "未归类原图区域" : layer.name;
+      const caption=element("figcaption",name+" ");
+      const save=element("a","下载");save.href=layer.url;save.download=name+".png";caption.append(save);
+      f.append(a,caption);target.append(f);
+    }
+  }
+  $("lyGenerated").onclick=()=>gallery(true);
+  $("lyVisible").onclick=()=>gallery(false);
+  gallery(Boolean(generated.length));
+  $("lyResults").hidden=false;
+}
+
+function setupPlan(form) {
+  const {layers, plan} = form.elements;
+  function validate() {
+    const lines = plan.value.split(/\r?\n/).filter(s=>s.trim()).length;
+    $("lyCount").textContent = lines ? `${lines} / ${layers.value} 层` : "留空自动分层";
+    plan.setCustomValidity(lines && lines !== Number(layers.value) ?
+      `请填写 ${layers.value} 行描述，或全部留空。` : "");
+  }
+  layers.oninput = plan.oninput = validate;
+  validate();
+}
+
 export async function mount(basket, showJob, preferred) {
   const page = $("layersPage");
   const query = "?basket=" + encodeURIComponent(basket.basket_id);
   const pendingKey = "manga_layer_pending:" + basket.basket_id;
   const input = $("lyInput"), form = $("lyForm"), status = $("lyStatus");
   const sources = $("layerSources"), history = $("lyHistory");
+  setupPlan(form);
   let pending = JSON.parse(localStorage.getItem(pendingKey) || "null");
   let outputs = [], uploads = [], listed = [], displayVersion = 0;
   const search = basket.items.map(i => ({
     label:i.rel_path, preview:i.preview, candidate:[i.workspace_id,i.dataset_id,i.image_id]
   }));
-  let group = search.length || preferred ? "search" : "outputs";
+  let group = basket.uploadOnly ? "upload" : search.length || preferred ? "search" : "outputs";
+  $("lyStop").onclick=async ()=>{
+    if (!pending) return;
+    try { await request("/api/manga/jobs/"+pending.job.job_id+"/stop",{method:"POST"}); }
+    catch(err){status.textContent=err.message;}
+  };
   function select() {
     const item = listed[input.selectedIndex];
     $("lyPreview").hidden = !item;
@@ -33,6 +95,7 @@ export async function mount(basket, showJob, preferred) {
     $("lyEmpty").hidden = !!item || group==="upload";
     $("lyRemove").hidden = !item?.key;
     $("lyRun").disabled = !item || !!pending;
+    $("lyStop").hidden = !pending;
   }
   function drawSources() {
     sources.replaceChildren();
@@ -44,7 +107,7 @@ export async function mount(basket, showJob, preferred) {
     }
     listed = {search,outputs,upload:uploads}[group];
     $("lyUploadWrap").hidden = group!=="upload";
-    input.hidden = group==="upload" && !uploads.length;
+    input.hidden = group==="upload";
     input.replaceChildren(...listed.map((item,i)=>new Option(item.label,String(i))));
     if (!listed.length) input.add(new Option("暂无候选",""));
     if (preferred && group === "search") {
@@ -59,26 +122,7 @@ export async function mount(basket, showJob, preferred) {
     const version = ++displayVersion;
     const result = await request(base+"/result/"+run);
     if (!page.isConnected || version!==displayVersion) return;
-    $("lySummary").textContent = result.label+" · "+result.size.join(" × ")+" · "+result.layers.length+" 层 · "+result.seconds+" 秒";
-    const downloads = $("lyDownloads"), gallery = $("lyGallery");
-    downloads.replaceChildren(); gallery.replaceChildren();
-    const aligned = Boolean(result.files.original);
-    for (const [key,label] of [["psd",aligned ? "下载原像素 PSD" : "下载 PSD"],["model_psd","下载模型补全 PSD"],["composite","合成预览 PNG"],["layers_json","图层清单"]]) {
-      if (!result.files[key]) continue;
-      const a = element("a",label); a.href=result.files[key]; a.download="";downloads.append(a);
-    }
-    if (result.psd_error) downloads.append(element("span","PSD 导出失败："+result.psd_error));
-    $("lyResultHelp").hidden = !aligned;
-    const previews = aligned ? [{name:"本次输入原图",url:result.files.original}] : [];
-    for (const layer of [...previews,{name:"图层合成",url:result.files.composite},...result.layers.slice().reverse()]) {
-      const f=element("figure"), a=element("a"), im=element("img");
-      im.loading="lazy";im.alt=layer.name;im.src=layer.url;a.href=layer.url;
-      a.target="_blank";a.rel="noopener";a.append(im);
-      const caption=element("figcaption",(layer.name==="Source remainder" ? "未归类原图区域" : layer.name)+" ");
-      const save=element("a","下载");save.href=layer.url;save.download=layer.name+".png";caption.append(save);
-      f.append(a,caption);gallery.append(f);
-    }
-    $("lyResults").hidden=false;
+    renderResult(result);
   }
   async function loadHistory(selected) {
     const data = await request(base+"/recent"+query);
@@ -134,11 +178,12 @@ export async function mount(basket, showJob, preferred) {
     if (!item || pending) return;
     $("lyRun").disabled=true;
     const options={};
-    for(const field of form.elements) if(field.name) options[field.name]=field.type==="checkbox"?field.checked:Number(field.value);
+    for(const [name,value] of new FormData(form)) options[name]=name==="plan"?value:Number(value);
     try {
       const payload=item.asset?{asset:item.asset,label:item.label}:item.key?{key:item.key}:{candidate:item.candidate};
       pending=await request(base+"/run"+query,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,options})});
       localStorage.setItem(pendingKey,JSON.stringify(pending));
+      $("lyStop").hidden=false;
       showJob(pending.job);
       await poll();
     } catch(err) { status.textContent=err.message; if(page.isConnected)select(); }
@@ -147,7 +192,9 @@ export async function mount(basket, showJob, preferred) {
     const data = await request(base+"/candidates"+query);
     if (!page.isConnected) return;
     outputs=data.items;
-    if (!preferred && outputs.length) group="outputs";
+    if (basket.uploadOnly) group="upload";
+    else if (!preferred && outputs.length) group="outputs";
+    else if (!preferred && !search.length) group="upload";
     drawSources();
     await loadHistory();
     if (pending && page.isConnected) poll();

@@ -59,7 +59,7 @@
 
 <h2 id="models">2. 模型检查与显存</h2>
 <p>双击根目录的<code>启动模型检查.bat</code>，在独立窗口勾选要用的模型。「完整校验」核对文件 SHA-256，「下载或修复」补齐所选文件。缺少可选模型时，可以启动工作台并使用依赖已经齐全的功能。</p>
-<p>拆格只需 RT-DETR。要做气泡遮罩再选 YOLO，要读台词再选 Hayai。CLIP 文搜图要同时准备图像索引模型和查询模型。Qwen 按任务选择基础模型、对应速度 LoRA 和功能组件。带遮罩的 Qwen 补画使用 Fun Union，扩图使用 Outpaint，Restore 降噪使用 Restore LoRA。</p>
+<p>拆格只需 RT-DETR。要做气泡遮罩再选 YOLO，要读台词再选 Hayai。CLIP 文搜图要同时准备图像索引模型和查询模型。Qwen 和 Ming 分层共用固定的 ComfyUI 0.49.3 推理引擎。首次使用或从旧版升级时，在「启动模型检查.bat」勾选该运行组件和需要的模型，点击「下载或修复」。之后离线推理，无需另开服务，不自动更新。Qwen 按任务选择基础模型、对应速度 LoRA 和功能组件。带遮罩的 Qwen 补画使用 Fun Union，扩图使用 Outpaint，Restore 降噪使用 Restore LoRA。</p>
 <p class="note">如果要在一整页漫画里找某个角色的动作或某一格的小细节，优先试 EVIE 或 OmniEVIE。两者通常比 CLIP 精度高，但建索引和查询都更慢。只有文字时可用 EVIE，有参考图或图文混合条件时用 OmniEVIE。只想先在大量单格中粗筛，CLIP 更快。</p>
 <p>下表是单模型试用预算，显存峰值还受分辨率、批大小和首次构建 TensorRT 引擎影响。项目实测显卡为 RTX 5070 Ti 16 GB，较小显卡的数值为估算。文件校验和下载不占显存。独立的模型检查页还会列出 FFmpeg 视频运行组件；它不是模型权重，但视频抽帧和导出需要它。缺失时可从同一页下载、校验并断点续传。</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">功能</th><th scope="col">远端注册名 / 本地文件</th><th scope="col">作用</th><th scope="col">显存</th></tr></thead><tbody>
@@ -70,7 +70,8 @@
 <tr><td>YOLO 气泡</td><td><code>ShadowB/Manga109-panel-balloon-text-yolov26-segmentation/best.pt</code> → <code>models/manga_yolo26s_seg.pt</code></td><td>Frame 拆分后的对话气泡分割，生成黑白遮罩。</td><td>2 GB 起。</td></tr>
 <tr><td>Hayai OCR</td><td><code>JustANormalTinkerer/hayai-ocr-v2.7-supernova-onnx</code></td><td>文字识别和竖排/横排阅读顺序判断。</td><td>4 GB 起。TensorRT engine 会占系统盘空间。</td></tr>
 <tr><td>Qwen Image 2.1</td><td><code>Comfy-Org/Qwen-Image-2.1</code>。本地 <code>models/qwen-image-2.1</code></td><td>去线、修补、抠图、扩图、上色和生成。Turbo8 / Pruna6 是速度 LoRA，Restore / Outpaint 是功能 LoRA。</td><td>本版 INT8 已在 16 GB 卡实测。显存吃紧时降低边长并串行执行。</td></tr>
-<tr><td>See-through</td><td><code>layerdifforg/seethroughv0.0.2_layerdiff3d</code> + <code>layerdifforg/seethroughv0.0.1_marigold</code></td><td>LayerDiff3D 生成分层，Marigold 提供深度排序。两者缺一不可。</td><td>低显存模式建议 12 GB。普通模式建议 16 GB，系统内存建议预留 32 GB。</td></tr>
+<tr><td>ComfyUI 0.49.3</td><td><code>models/ComfyUI-0.49.3</code></td><td>Qwen 和 Ming 共用，含 comfy-aimdo 0.6.2 和 comfy-kitchen 0.2.44。下载约 99.4 MiB。</td><td>由图像任务子进程按需加载，任务结束后释放显存。</td></tr>
+<tr><td>Ming Image 0.2 Design Layer</td><td><code>Comfy-Org/Ming-Image</code>，约 29.87 GiB</td><td>分层模型、INT8 文本编码器和 VAE，共 3 个文件。无需独立深度模型。</td><td>需支持 BF16 的 CUDA 显卡。RTX 5090 D、512 档、2 层实测 PyTorch 峰值 21.61 GiB。增加层数或选 1024 档会提高需求。</td></tr>
 <tr><td>Real-ESRGAN</td><td>GitHub release <code>realesrgan-ncnn-vulkan</code></td><td>动画图片二倍超分，和 Qwen 修补互相独立。</td><td>2 GB 起。</td></tr>
 </tbody></table></div>
 <p>全量模型约占 54.2 GiB 磁盘，可复用已有文件。模型检查按清单识别远端仓库名、本地别名和支持的 Hugging Face 缓存目录。先选所需条目，可以看到这次需要补齐什么。</p>
@@ -171,7 +172,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
 <tbody>
-<tr><td>原图 / 配色参考图</td><td>从文件、示例或 Frame 选择原图，上色另选参考图</td><td>Frame 从数据源和画格列表选取。修补可载入与这张 Frame 匹配的气泡遮罩。上色用参考图提供人物的发色、服装等配色。</td></tr>
+<tr><td>原图 / 配色参考图</td><td>从文件、示例或 Frame 选择原图，上色另选参考图</td><td>Frame 从数据源和画格列表选取。修补可载入与这张 Frame 匹配的气泡遮罩。上色用参考图提供人物的发色、服装等配色。单图和批量上色直接输出模型成图，恢复原图尺寸和透明度，不再叠加原稿墨线。</td></tr>
 <tr data-fields="brush"><td>选区工具 / 笔刷大小</td><td>默认画笔 18 px，范围 1–120 px</td><td>白色是要处理的位置，黑色是保留区。可涂画、擦除、清空或导入同尺寸黑白遮罩。修补可自动描出气泡。去网点还可矩形选区、选全图、选透明图的不透明部分或使用同图抠图遮罩。</td></tr>
 <tr data-fields="swatch point"><td>框选原图布样 / 点击遮罩内续花位置</td><td>默认均不选，使用时两项配对</td><td>补图或补图并补头顶时，从遮罩外取至少 16 × 16 px 的清晰布料样本，再在遮罩内点选需要接续花纹的位置。</td></tr>
 <tr data-fields="workflow"><td>补画方式</td><td>分段补画（默认）/ 一次生成</td><td>用于遮罩补图、头顶补全或组合任务。组合任务可先补遮挡区域再扩头顶，或把两处交给一次生成处理。</td></tr>
@@ -233,20 +234,18 @@
 </tbody></table></div>
 
 <h2 id="layers">9. 分层与 PSD 导出</h2>
-<p>LayerDiff3D 拆分人物部件，Marigold 估计深度，供图层排序使用。分层需要同时准备这两个模型。</p>
+<p>Ming Image 0.2 Design Layer 按前后顺序生成透明图层。可让模型自动拆分，也可逐层描述。旧分层结果仍可预览和下载。</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
 <tbody>
 <tr data-fields="lyInput lyUpload"><td>输入图 / 选择图片</td><td>搜索候选、工作流分层候选或本地上传</td><td>选中要分层的图。工作流结果需先点「加入分层候选」。选本地来源后，再用文件选择器载入图片。</td></tr>
-<tr data-fields="resolution"><td>分层分辨率</td><td>768 px，可选 512、768、1024、1280</td><td>控制部件分层推理的分辨率。细小发饰难分时可调高，显存不足时先试 512。</td></tr>
-<tr data-fields="depth_resolution"><td>深度分辨率</td><td>768 px，可选跟随分层、512、768、1024、1280</td><td>用于 Marigold 的深度估计。「跟随分层」使深度与分层分辨率同步，否则两项独立。</td></tr>
-<tr data-fields="inference_steps"><td>推理步数</td><td>30，范围 4–80</td><td>提高会增加每张图的耗时。可先用较少步数检查部件和图层，再决定是否提高。</td></tr>
+<tr data-fields="layers"><td>图层数量</td><td>默认 4，范围 2–12</td><td>控制模型生成的图层数。原像素版可能另含未归类区域。</td></tr>
+<tr data-fields="resolution"><td>分辨率</td><td>512（默认）、1024</td><td>推理画布按输入比例和档位对应的面积计算，宽高取 16 的倍数。PSD 按原图尺寸导出。</td></tr>
 <tr data-fields="seed"><td>随机种子</td><td>42，整数 0–4294967295</td><td>同图、同设置对比时保持种子一致，换一个种子可尝试不同的生成结果。</td></tr>
-<tr data-fields="low_vram"><td>低显存模式</td><td>默认关闭</td><td>显存紧张时开启，并降低分辨率，以额外耗时换较低的显存占用。</td></tr>
-<tr data-fields="tblr_split"><td>拆分左右部件</td><td>默认关闭</td><td>开启后尝试将左右眼部、耳部和手部配饰拆成独立图层，方便分别编辑。</td></tr>
+<tr data-fields="plan lyPlan"><td>图层描述</td><td>可留空，最多 3200 字</td><td>从前景到背景，每行写一层，非空行数须等于图层数量。留空时自动分层。</td></tr>
 <tr data-fields="lyHistory"><td>最近的分层结果</td><td>从已保存的结果中选择</td><td>切换历史记录可以重新预览与下载，不需要再推理。</td></tr>
 </tbody></table></div>
-<p class="note">需要叠回原图时，下载「原像素 PSD」。它按可见原像素分层，剩余像素放入「未归类原图区域」。需要被发丝或衣物挡住的部分时，下载「模型补全 PSD」。这些区域由模型推测。同时可以查看合成预览和各层透明 PNG。</p>
+<p class="note">需要叠回原图时，下载「原像素 PSD」。它按可见原像素分层，剩余像素放入「未归类原图区域」。需要被发丝或衣物挡住的部分时，下载「模型补全 PSD」。这些区域由模型推测。可切换预览并下载各层透明 PNG、Ming 图层 ZIP 和图层清单。</p>
 
 <h2 id="storage">10. 文件位置与任务清理</h2>
 <div class="table-wrap"><table>
