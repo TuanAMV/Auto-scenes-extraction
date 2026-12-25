@@ -1,8 +1,8 @@
-# ASE v1.5.1 精简版 · Windows x64
+# ASE v1.4.1 精简版 · Windows x64
 
-发布文件：[ASE-Lite-Windows-x64.zip](https://github.com/TuanAMV/Auto-scenes-extraction/releases/download/v1.5.1/ASE-Lite-Windows-x64.zip)，28,556,898 字节（27.23 MiB）。请选择 Release 附件，不要下载 GitHub 自动打包的 Source code。
+发布文件：[ASE-Lite-Windows-x64.zip](https://github.com/TuanAMV/Auto-scenes-extraction/releases/download/v1.4.1/ASE-Lite-Windows-x64.zip)，28,558,141 字节（27.24 MiB）。请选择 Release 附件，不要下载 GitHub 自动打包的 Source code。
 
-SHA-256：`17d2ad81a01f26dc93befab8e3f90563449e2cc4e819581788524dcb53c8a094`
+SHA-256：`e2c6e0bf5f371c89be6b9f3da4979c3bb2ccd8acd16bf4672bdedb0e6a7a9bc1`
 
 解压到可写的空目录，双击 `启动模型检查.bat`，勾选功能或模型，检查关联项和下载量，点「下载或修复」。完成后再启动漫画工作台、自动提纯或语义搜视频。压缩包包含这四个工具及嵌入式 Python，不含模型权重、GPU 运行库、FFmpeg 或独立木偶编辑器。
 

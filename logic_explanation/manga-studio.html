@@ -13,7 +13,7 @@
 <div class="hero"><div class="wrap">
 <div class="crumb">使用说明<span aria-hidden="true">/</span>Manga Studio</div>
 <h1>Manga Studio 使用说明</h1>
-<p class="subtitle">发布版 ASE v1.5.1 · 从整页漫画拆格、查找画面和识别台词，到单图修补、批处理与人物分层。</p>
+<p class="subtitle">发布版 ASE v1.4.1 · 从整页漫画拆格、查找画面和识别台词，到单图修补、批处理与人物分层。</p>
 </div></div>
 <div class="reading wrap">
 <nav class="toc" aria-label="本页目录"><span class="toc-title">本页目录</span><ol>
@@ -273,6 +273,7 @@
 <tr><td>全身拆件 · 12 层</td><td>准备挥手、抬脚，或让裙摆随身体摆动。</td><td>检查上臂、前臂、手掌和大腿、小腿、脚靴的接缝。预设将五官留在脸上，不会同时拆出眼皮。</td></tr>
 </tbody></table></div>
 <p>点预设会重填层数和描述。按实际画面删掉没有的配饰，并同步改层数。描述从前往后写，背景最后。可全写普通描述；要预先指定角色，每行都用 <code>角色代码 | 描述</code>。工作台保留代码用于绑定，只把竖线右侧的内容交给 Ming。</p>
+<p>导出木偶部件 ZIP 和部件 PSD 时，如果同一张呆毛层里有上方的弧形呆毛和下方分离的刘海，工作台会把它们分成同编号的 <code>ahoge</code> 和 <code>fringe</code>。两根的固定点都在发旋附近，末端分别沿回钩和额前发梢摆动。两束粘连时保留原层，请用单层细拆分开后再绑定。</p>
 <p>例如，想先试呆毛和刘海，把「图层数量」设为 4，再把这四行粘进「图层描述」：</p>
 <pre>ahoge | Single curled strand above the crown.
 fringe | Front bangs over the forehead.

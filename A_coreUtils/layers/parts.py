@@ -1,6 +1,6 @@
 """Character plans and full-canvas RGBA cuts shared by ASE Manga Studio and ASE Puppet."""
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 PAIRED = {
     "hair",
@@ -73,8 +73,86 @@ def split_halves(image, center):
     return halves
 
 
+def split_ahoge(image):
+    """Separate a detached falling bang from a hooked crown curl, never cut a stem."""
+    alpha = image.getchannel("A").point(lambda a: 255 if a > 64 else 0)
+    bounds = alpha.getbbox()
+    if not bounds:
+        return None
+    mask = alpha.crop(bounds)
+    w, h = mask.size
+    if min(w, h) < 12 or w * h > 1024**2 or w > h:
+        return None
+    # The returning hook can extend below the bang's root, so a horizontal
+    # cut or a split at an empty row would also cut off the tip of the hook.
+    for y, label in ((0, 1), (h - 1, 2)):
+        x = mask.crop((0, y, w, y + 1)).getbbox()[0]
+        if mask.getpixel((x, y)) != 255:
+            return None
+        ImageDraw.floodfill(mask, (x, y), label)
+    counts = mask.histogram()
+    total = counts[1] + counts[2]
+    if min(counts[1:3]) < max(16, total * 0.12) or counts[255] > total * 0.02:
+        return None
+    upper = mask.point(lambda p: 255 if p == 1 else 0)
+    lower = mask.point(lambda p: 255 if p == 2 else 0)
+    left, _, right, bottom = upper.getbbox()
+    x, top, end, _ = lower.getbbox()
+    if not (
+        0.18 * h < bottom < 0.75 * h
+        and abs(top - bottom) <= 0.18 * h
+        and right - left >= 0.6 * bottom
+        and end - x < h - top
+        and max(left, x) < min(right, end)
+    ):
+        return None
+    # Require two separated arms of an arch, not two stacked tufts.
+    y = bottom // 2
+    row = upper.crop((left, y, right, y + 1)).tobytes()
+    if bytes(max(2, len(row) // 6)) not in row.strip(b"\0"):
+        return None
+    # Keep anti-aliased pixels with their own strand. Complementary masks
+    # preserve every RGBA pixel exactly, including the faint outer fringe.
+    seam = (top + bottom) // 2
+    cut = Image.new("L", image.size)
+    cut.paste(255, (0, 0, image.width, bounds[1] + seam))
+    local = cut.crop(bounds)
+    grow = ImageFilter.MaxFilter(5)
+    local = ImageChops.lighter(local, upper.filter(grow))
+    local = ImageChops.subtract(local, lower.filter(grow))
+    cut.paste(ImageChops.lighter(local, upper), bounds)
+    blank = Image.new("RGBA", image.size)
+    return Image.composite(image, blank, cut), Image.composite(blank, image, cut)
+
+
+def split_crown(parts):
+    """Also accepts plates from older parts ZIPs. Keep existing IDs stable."""
+    used = {layer["id"] for layer, _ in parts}
+    for layer, image in parts:
+        if layer["role"] == "ahoge" and len(used) < 96:
+            key = "fringe" + layer["id"][5:]
+            split = split_ahoge(image) if key not in used else None
+            if split:
+                upper, lower = split
+                used.add(key)
+                yield {**layer, "box": box_for(upper)}, upper
+                yield {
+                    "id": key,
+                    "file": key + ".png",
+                    "side": "",
+                    "role": "fringe",
+                    "box": box_for(lower),
+                }, lower
+                continue
+        yield layer, image
+
+
 def separate(items, *, empty=None):
     """Yield metadata and images front first. Studio reports empty model slots."""
+    yield from split_crown(list(_plates(items, empty)))
+
+
+def _plates(items, empty):
     size = items[0][1].size
     center = size[0] / 2
     for role, image in items:

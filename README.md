@@ -1,4 +1,4 @@
-# ASE v1.5.1 · Auto-scenes-extraction
+# ASE v1.4.1 · Auto-scenes-extraction
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey)
@@ -6,7 +6,7 @@
 ![Search](https://img.shields.io/badge/Scene%20Search-CLIP%20%2B%20VideoJev-orange)
 ![FP](https://img.shields.io/badge/Precision-FP16%20Full--Link-blueviolet)
 
-[下载 ASE Lite · Windows x64](https://github.com/TuanAMV/Auto-scenes-extraction/releases/download/v1.5.1/ASE-Lite-Windows-x64.zip) · [版本说明与校验值](https://github.com/TuanAMV/Auto-scenes-extraction/releases/tag/v1.5.1)
+[下载 ASE Lite · Windows x64](https://github.com/TuanAMV/Auto-scenes-extraction/releases/download/v1.4.1/ASE-Lite-Windows-x64.zip) · [版本说明与校验值](https://github.com/TuanAMV/Auto-scenes-extraction/releases/tag/v1.4.1)
 
 首次使用请下载 `ASE-Lite-Windows-x64.zip`，不要选 GitHub 自动生成的 Source code。解压到新的可写目录，双击 `启动模型检查.bat`，选择功能后点「下载或修复」。需要打开漫画界面时先装「基础图像与索引」。
 
