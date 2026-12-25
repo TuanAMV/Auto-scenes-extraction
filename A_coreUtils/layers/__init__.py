@@ -1,6 +1,8 @@
 # ruff: noqa: N999
 """Ming Image 0.2 Design Layer settings."""
 
+from .parts import role_plan
+
 DEFAULTS = {"resolution": 512, "layers": 4, "seed": 42, "plan": ""}
 
 
@@ -21,6 +23,7 @@ def settings(data):
         raise ValueError(
             f"请按从前到后的顺序填写 {opts['layers']} 行图层描述，或全部留空。"
         )
+    role_plan(lines)
     opts["plan"] = "\n".join(lines)
     return opts
 
@@ -31,7 +34,10 @@ def layer_request(data):
     prompt = f"Decompose this image into {layers} layers"
     if opts["plan"]:
         prompt += f" with the following specifications:\nNumber of layers: {layers}"
-        for i, line in enumerate(opts["plan"].splitlines(), 1):
+        lines = opts["plan"].splitlines()
+        if roles := role_plan(lines):
+            lines = [text for _, text in roles]
+        for i, line in enumerate(lines, 1):
             prompt += f"\nLayer {i}: {line}"
     else:
         prompt += "."

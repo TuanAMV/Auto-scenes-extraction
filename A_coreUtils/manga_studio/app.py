@@ -15,6 +15,7 @@ from flask import (
     send_file,
 )
 
+from A_coreUtils import runtime
 from A_coreUtils.path_resolver import PROJECT_ROOT as ROOT, STATIC_DIR, TEMPLATES_DIR
 
 from . import presets, storage
@@ -90,7 +91,8 @@ def ui_page(name: str):
     allowed = {"vectorize", "search", "frames", "script", "image", "layers", "storage"}
     if name not in allowed:
         return _err("未知页面", 404)
-    return render_template(f"manga_studio/_{name}.html")
+    prefer_cuda = runtime.enabled(runtime.MODELS) and not runtime.inventory("py_trt", runtime.MODELS)["ready"]
+    return render_template(f"manga_studio/_{name}.html", prefer_cuda=prefer_cuda)
 
 
 # ---------------------------------------------------------------------------
@@ -272,6 +274,14 @@ def register_dataset():
 def _start_job(job_type: str, config: dict):
     if _job_running():
         return _err("已有任务在运行，请等待完成或先停止", 409)
+    if runtime.enabled(runtime.MODELS):
+        keys = {"script_ocr": ["ocr"], "balloon_masks": ["balloon"], "crop_frames": ["rtdetr"]}
+        needed = keys.get(job_type, list(config.get("models", [])))
+        options = [config, *[v for v in config.get("options", {}).values() if isinstance(v, dict)]]
+        if any(opt.get("provider") == "tensorrt" for opt in options):
+            needed.append("py_trt")
+        if missing := runtime.missing_for(*needed):
+            return _err(f"请关闭工作台，在「启动模型检查.bat」中下载或修复：{'、'.join(missing)}。", 503)
     try:
         import torch
 

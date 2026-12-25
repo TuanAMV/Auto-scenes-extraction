@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/static/manga_studio/layers.css?v=ming1">
+<link rel="stylesheet" href="/static/manga_studio/layers.css?v=ming2">
 <section class="panel ly" id="layersPage">
   <h2>Ming Layer · 图像分层</h2>
   <div class="ly-controls">
@@ -12,6 +12,12 @@
     </section>
     <form id="lyForm">
       <h3>分层参数</h3>
+      <div class="ly-actions" id="lyPlans" aria-label="套用分层方案">
+        <button type="button" data-plan="auto">自动分层</button>
+        <button type="button" data-plan="portrait">五官细分</button>
+        <button type="button" data-plan="hair">发丝细分</button>
+        <button type="button" data-plan="body">全身拆件</button>
+      </div>
       <div class="ly-fields">
         <label>图层数量<input name="layers" type="number" min="2" max="12" required value="4"></label>
         <label>分辨率<select name="resolution"><option value="512">512 · 标准</option><option value="1024">1024 · 精细</option></select></label>
@@ -20,6 +26,7 @@
       <label for="lyPlan">图层描述 <span class="help" id="lyCount">留空自动分层</span></label>
       <textarea id="lyPlan" rows="4" name="plan" maxlength="3200" placeholder="前景的花瓣&#10;画面中央的人物&#10;人物背后的树木&#10;远处的天空"></textarea>
       <p class="help">可指定 2–12 层。每行描述一层，从前往后写，背景放在最后。层数越多、分辨率越高，占用显存越多。</p>
+      <p class="help" id="lyRoleHelp" hidden>按画面修改「角色代码 | 描述」。成对部件沿脸部中线的空隙拆开，连在一起的保留整层。若要继续细拆，可从结果中选择一层作为新输入。</p>
       <button id="lyRun" class="primary" disabled>开始分层</button>
       <button id="lyStop" type="button" class="danger" hidden>停止分层</button>
       <p class="help" role="status" id="lyStatus"></p>
@@ -28,8 +35,14 @@
   <section id="lyResults" hidden><h3>分层结果</h3><select id="lyHistory" aria-label="最近的分层结果"></select><p id="lySummary"></p>
     <p class="help" id="lyResultHelp" hidden>模型补全 PSD 含推测的遮挡区域。原像素 PSD 只保留原图可见像素，未匹配的部分单独成层。两份 PSD 均为原图尺寸。</p>
     <div class="ly-actions" id="lyDownloads"></div>
+    <p class="help" id="lyPartHelp" hidden></p>
     <div class="ly-actions" id="lyModes" hidden>
       <button id="lyGenerated">模型补全</button><button id="lyVisible">原像素</button>
+      <button id="lyParts" hidden>木偶部件</button>
+    </div>
+    <div class="ly-actions" id="lyBindTools" hidden>
+      <button id="lyBind">按所选角色生成部件</button>
+      <span class="help" id="lyBindHint" role="status"></span>
     </div>
     <div id="lyGallery"></div></section>
 </section>

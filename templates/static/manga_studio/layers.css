@@ -9,7 +9,8 @@
 #layerSources[hidden]{display:none}
 #lyUpload::file-selector-button{border:0;border-radius:7px;padding:8px 12px;background:var(--accent-soft);color:var(--accent-strong);cursor:pointer;margin-right:10px}
 #lyCount{float:right}#lyStatus:empty{display:none}#lyPlan:invalid{border-color:#ba5435}
-#lyModes button[aria-pressed=true],#layerSources button[aria-pressed=true]{background:var(--accent);color:white}
+#lyModes button[aria-pressed=true],#lyPlans button[aria-pressed=true],#layerSources button[aria-pressed=true]{background:var(--accent);color:white}
+#lyGallery figcaption button{padding:3px 6px;margin-left:5px;font-size:12px}
 #lyDownloads a{border:1px solid var(--line);border-radius:6px;padding:7px 10px;text-decoration:none}
 .ly a{color:var(--accent)}#lyDownloads a:hover{background:#eef8f6}
 .ly [hidden]{display:none!important}.ly .checkline{margin:9px 0}#lyResults{margin-top:16px}

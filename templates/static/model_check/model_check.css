@@ -51,6 +51,9 @@ summary::marker { color: #7b9399; font-size: .75em; }
 .repo, .paths { font: 12px/1.5 Consolas, "Microsoft YaHei", monospace; overflow-wrap: anywhere; color: var(--muted); }
 .repo { margin-top: 3px; }
 .paths { margin: 8px 0; padding-left: 10px; border-left: 2px solid var(--line); }
+.paths p { margin: 8px 0; }
+.paths a { color: var(--accent); }
+.paths div:has(a) { margin-top: 6px; }
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 23px; color: #146442; background: #e5f4eb; padding: 0 9px; border-radius: 5px; white-space: nowrap; }
 .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .status.missing { color: #8b4a09; background: #fdf1db; }

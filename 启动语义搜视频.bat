@@ -12,6 +12,14 @@ set "PYTHONPATH="
 set "PYTHONNOUSERSITE=1"
 set "HF_HUB_OFFLINE=1"
 set "PATH=%~dp0models\ffmpeg\bin;%PATH%"
+if exist "python\ase-lite.txt" (
+    "python\python.exe" -B -X utf8 -m A_coreUtils.runtime py_video
+    if errorlevel 1 (
+        "python\python.exe" -u -X utf8 -m A_coreUtils.model_check_app --open-browser --select py_video
+        if errorlevel 1 pause
+        exit /b
+    )
+)
 "%~dp0python\python.exe" -X utf8 "%~dp0text_search.py" %*
 set "rc=%errorlevel%"
 popd

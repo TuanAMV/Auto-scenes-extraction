@@ -10,7 +10,13 @@
 <body>
 <main>
   <header class="page-head">
-    <div><h1>模型检查与下载</h1><p>Qwen 和 Ming 分层共用 ComfyUI 0.49.3。首次使用请同时勾选引擎和所需模型。FFmpeg 视频运行组件可单独选择。</p></div>
+    <div><h1>模型检查与下载</h1>
+      {% if lite %}
+      <p>ASE 精简版 · 首次使用请按功能选择。勾选模型会同时选中必需的 Python 组件和引擎，共用依赖只装一次。安装或修复前请关闭其他 ASE 工作台，完成后重新启动。</p>
+      {% else %}
+      <p>Qwen 和 Ming 分层共用 ComfyUI 0.49.3。首次使用请同时勾选引擎和所需模型。FFmpeg 视频运行组件可单独选择。</p>
+      {% endif %}
+    </div>
     <button id="refresh" type="button">重新检查</button>
   </header>
   <dl class="overview" aria-label="模型概况">
@@ -20,7 +26,8 @@
   </dl>
   <section class="panel" aria-labelledby="list-title">
     <div class="toolbar">
-    <div><h2 id="list-title">本地模型与运行组件</h2><p id="selection">正在读取清单…</p></div>
+    <div><h2 id="list-title">本地模型与运行组件</h2><p id="selection">正在读取清单…</p>
+    {% if lite %}<p>漫画工作台先选「基础图像与索引」。视频检索选「视频提纯与语义搜索」和 FG-CLIP2 或 OpenAI CLIP。TensorRT 可选。</p>{% endif %}</div>
       <div class="actions">
         <button id="verify" type="button" disabled>完整校验</button>
         <button id="install" type="button" class="primary" disabled>下载或修复</button>
@@ -35,7 +42,8 @@
       <thead><tr><th class="check"><input id="all" type="checkbox" aria-label="全选项目"></th><th scope="col">模型或组件 / 来源</th><th scope="col" class="size">下载量</th><th scope="col">本地状态</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
-    <p class="footnote">重新检查核对文件大小。完整校验会比对 SHA-256。展开条目名称可查看文件路径。FFmpeg 是视频运行组件，不是模型权重。</p>
+    <p class="footnote">断网或停止后，重新勾选原项目并点「下载或修复」可续传。请保留 .part 文件。下载源不支持续传时，只重下当前文件。</p>
+    <p class="footnote">重新检查核对文件大小。完整校验会比对 SHA-256。展开条目名称可查看文件路径。{% if lite %}展开 Python 组件还可查看手动下载链接、校验值与缓存目录。{% endif %}</p>
   </section>
 </main>
 </body>

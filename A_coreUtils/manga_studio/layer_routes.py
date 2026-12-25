@@ -8,6 +8,7 @@ from flask import Blueprint, abort, jsonify, request, send_file
 
 from A_coreUtils.comfy_studio import INSTALL_HINT
 from A_coreUtils.layers import settings
+from A_coreUtils.layers.parts import ROLES, role_plan
 
 from . import storage
 from .config import OUTPUT_ROOT, ROOT
@@ -17,7 +18,15 @@ from .model_registry import inventory
 
 bp = Blueprint("studio_layers", __name__, url_prefix="/api/manga/layers")
 BASE = OUTPUT_ROOT / "layers"
-DOWNLOADS = ("psd", "model_psd", "zip", "metadata", "layers_json")
+DOWNLOADS = (
+    "psd",
+    "model_psd",
+    "zip",
+    "metadata",
+    "layers_json",
+    "parts_psd",
+    "parts_zip",
+)
 FILES = ("original", "composite", "model_preview", *DOWNLOADS)
 
 
@@ -112,7 +121,16 @@ def submit():
     opts = settings(data.get("options", {}))
     if reason := unavailable():
         return jsonify(error=reason), 409
-    if "asset" in data:
+    if "source_layer" in data:
+        selected = data["source_layer"]
+        if not isinstance(selected, dict):
+            raise ValueError("请选择已有的分层结果。")
+        name = str(selected.get("name"))
+        if not re.fullmatch(r"(layer|model|part)-\d{1,5}", name):
+            raise ValueError("请选择一个图层。")
+        path = result_file(str(selected.get("run")), name)
+        label = str(data.get("label") or "图层细拆")[:180]
+    elif "asset" in data:
         path = asset(checked_id(data["asset"])) / "source.png"
         label = str(data.get("label") or "本地图片")[:180]
     elif "candidate" in data:
@@ -155,18 +173,64 @@ def manifest(run):
     data = storage.read_json(folder / "result.json")
     if not data:
         abort(404)
+    if override := storage.read_json(folder / "binding.json"):
+        data.update(override)
     return folder, data
+
+
+@bp.post("/result/<run>/bind")
+def bind_parts(run):
+    """Reassign model plates without inference or changing the original task."""
+    from A_coreUtils.layers.export import export_parts, relative
+
+    folder, data = manifest(run)
+    payload = request.get_json()
+    roles = payload.get("roles") if isinstance(payload, dict) else None
+    if (
+        not isinstance(roles, list)
+        or not 2 <= len(roles) <= 12
+        or len(roles) != len(data.get("model_layers", []))
+        or any(not isinstance(r, str) or r not in ROLES for r in roles)
+    ):
+        raise ValueError("请为每个模型图层选择一个有效角色。")
+    target = folder / "bindings" / uuid4().hex[:12]
+    files = {
+        k: v for k, v in data["outputs"].items() if k not in ("parts_zip", "parts_psd")
+    }
+    errors = []
+    parts, empty = export_parts(folder, roles, files, errors, target)
+    if not parts:
+        raise ValueError("没有可导出的有效主体，请检查模型图层。")
+    files["layers_json"] = relative(target / "layers.json")
+    override = {
+        "parts": parts,
+        "empty_parts": empty,
+        "part_roles": roles,
+        "outputs": files,
+        "parts_error": "；".join(errors) or None,
+    }
+    original = storage.read_json(folder / "layers.json")
+    storage.atomic_write_json(target / "layers.json", {**original, **override})
+    storage.atomic_write_json(folder / "binding.json", override)
+    return jsonify(ok=True)
 
 
 @bp.get("/result/<run>")
 def result(run):
     _, data = manifest(run)
+    plan = role_plan((data.get("options") or {}).get("plan", "").splitlines())
     return jsonify(
         label=data["label"],
         size=data["source_size"],
         seconds=data["elapsed_seconds"],
         inference=data.get("inference"),
         options=data.get("options"),
+        part_roles=data.get("part_roles", [r for r, _ in plan]),
+        parts=[
+            {"name": p["name"], "z": p["z"], "url": f"{request.path}/part-{i}"}
+            for i, p in enumerate(data.get("parts", []))
+        ],
+        empty_parts=data.get("empty_parts", []),
         model_layers=[
             {"name": layer["name"], "z": layer["z"], "url": f"{request.path}/model-{i}"}
             for i, layer in enumerate(data.get("model_layers", []))
@@ -176,7 +240,10 @@ def result(run):
             for i, layer in enumerate(data["layers"])
         ],
         files={k: f"{request.path}/{k}" for k in FILES if data["outputs"].get(k)},
-        psd_error=data.get("psd_error"),
+        psd_error="；".join(
+            filter(None, (data.get("psd_error"), data.get("parts_error")))
+        )
+        or None,
     )
 
 
@@ -198,11 +265,12 @@ def recent():
     return jsonify(items=items)
 
 
-@bp.get("/result/<run>/<name>")
-def download(run, name):
+def result_file(run, name):
     folder, data = manifest(run)
-    if match := re.fullmatch(r"(layer|model)-(\d{1,5})", name):
-        layers = data["layers"] if match[1] == "layer" else data.get("model_layers", [])
+    if match := re.fullmatch(r"(layer|model|part)-(\d{1,5})", name):
+        layers = data.get(
+            {"layer": "layers", "model": "model_layers", "part": "parts"}[match[1]], []
+        )
         index = int(match[2])
         if index >= len(layers):
             abort(404)
@@ -214,4 +282,9 @@ def download(run, name):
     path = (ROOT / target).resolve() if target else None
     if not path or not path.is_relative_to(folder.resolve()) or not path.is_file():
         abort(404)
-    return send_file(path, as_attachment=name in DOWNLOADS)
+    return path
+
+
+@bp.get("/result/<run>/<name>")
+def download(run, name):
+    return send_file(result_file(run, name), as_attachment=name in DOWNLOADS)

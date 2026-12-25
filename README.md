@@ -1,4 +1,4 @@
-# ASE v1.4.0 · Auto-scenes-extraction
+# ASE v1.5.1 · Auto-scenes-extraction
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey)
@@ -6,11 +6,17 @@
 ![Search](https://img.shields.io/badge/Scene%20Search-CLIP%20%2B%20VideoJev-orange)
 ![FP](https://img.shields.io/badge/Precision-FP16%20Full--Link-blueviolet)
 
+[下载 ASE Lite · Windows x64](https://github.com/TuanAMV/Auto-scenes-extraction/releases/download/v1.5.1/ASE-Lite-Windows-x64.zip) · [版本说明与校验值](https://github.com/TuanAMV/Auto-scenes-extraction/releases/tag/v1.5.1)
+
+首次使用请下载 `ASE-Lite-Windows-x64.zip`，不要选 GitHub 自动生成的 Source code。解压到新的可写目录，双击 `启动模型检查.bat`，选择功能后点「下载或修复」。需要打开漫画界面时先装「基础图像与索引」。
+
+Download the Windows x64 Lite ZIP, not the source archives. Extract to a new writable directory and run `启动模型检查.bat` to install the components you need.
+
 ## Runtime Versions
 
 - Python: `3.11.2`
-- torch: `2.11.0+cu128` (embedded Python)
-- transformers: `5.14.1` (embedded Python)
+- torch: `2.11.0+cu128` (on demand)
+- transformers: `5.14.1` (on demand)
 
 ---
 
@@ -62,11 +68,13 @@ ASE 支持本地视频和漫画检索。视频可以按场景建索引，再按�
 
 ### 逻辑文档 (HTML, 可直接浏览器打开)
 
-[打开逻辑手册目录](logic_explanation/index.html) · [漫画工作台使用说明、模型差别和显存](logic_explanation/manga-studio.html)
+[打开逻辑手册目录](logic_explanation/index.html) · [漫画工作台使用说明、模型差别和显存](logic_explanation/manga-studio.html) · [Ming 角色拆件、错层校正与木偶部件导出](logic_explanation/manga-studio.html#layers)
 
-首次使用时，将 `ASE v1.4.0.zip`（四个工具的主程序）和 `ASE v1.4.0 运行环境.zip`（内嵌 Python、依赖和 FFmpeg）解压到同一目录，让 `python/` 与启动 BAT 同级。已有本版配套运行环境时，更新主程序只需解压小包。
+**ASE 精简版（Windows x64）**：只需将 `ASE-Lite-Windows-x64.zip` 解压到可写的空目录。已含主程序、嵌入式 Python 和下载工具，首次使用需要联网或备好缓存。已有完整环境请继续使用原来的启动脚本，精简包另放新目录。
 
-双击 `启动模型检查.bat`，勾选需要的模型或运行组件，点击「下载或修复」。支持断点续传和 SHA-256 校验。没有模型也能打开界面。漫画拆格只需 RT-DETR；视频抽帧和导出依赖 FFmpeg。视频索引和检索模型见 `models.txt`。
+双击 `启动模型检查.bat`，勾选要用的模型或组件，确认预计下载量，点「下载或修复」。精简版自动勾选关联依赖。只开漫画工作台选「基础图像与索引」（约 88 MiB）；要拆格选 RT-DETR，要分层选 Ming；视频检索选「视频提纯与语义搜索」和 FG-CLIP2 或 OpenAI CLIP。完成后重启对应工具。详见[精简版首次安装](logic_explanation/manga-studio.html#lite)。
+
+「完整校验」比对 SHA-256。断网、停止或重启后，保留 `.part` 文件，重新勾选项目并点「下载或修复」。优先尝试支持断点续传的镜像；若来源均不支持，重下当前文件。已校验通过的文件会跳过。展开 Python 组件可查看每个包的下载地址和校验值，手动下载时保留文件名，放入 `models/.downloads/python/` 后点「下载或修复」。依赖安装到 `python/Lib/ase/`。安装完成后可清理已安装的 `.whl` 缓存，之后修复可能需要重新下载。不要删除 `python/Lib/ase/.ase/` 的安装记录。
 
 - **首次使用或从旧版升级**：Qwen 图像工作流和 Ming 分层都要勾选「ComfyUI 0.49.3 · Qwen / Ming 共用引擎」（约 99.4 MiB）。引擎和两个 Windows 组件装在 `models/ComfyUI-0.49.3/`，只需安装一次。
 - **Qwen**：沿用已有的 Qwen Image 2.1 权重和所选功能的 LoRA。上色不再把原稿墨线叠回模型结果。
@@ -158,7 +166,7 @@ ASE 支持本地视频和漫画检索。视频可以按场景建索引，再按�
    - 嵌入模型（至少一个）：`openai-clip-vit-large-patch14` 或 `qihoo360-fg-clip2-base`
    - VideoJev 复核与美学评分模型：`models/MCG-NJU--VideoJev-4B/snapshots/master`
    - 景别分析模型：`aslakey_shot_scale`
-   - 运行环境包已提供 FFmpeg，路径为 `models/ffmpeg/bin/`。
+   - 精简版选择视频组件时会关联 FFmpeg，安装到 `models/ffmpeg/bin/`。以上模型均可在「模型检查与下载」页选择。
 2. 将待处理视频放入 `videos/` 目录（或在 Web UI 中指定路径）
 3. 运行：
    - `启动自动提纯.bat` → 打开流水线界面，先建索引再执行新标签模式搜索
@@ -203,11 +211,13 @@ Run `启动模型检查.bat` to verify or download the models and runtime compon
 | `pipeline_app.py` | New Label Mode pipeline (indexing + auto search & export) | `启动自动提纯.bat` |
 | `text_search.py` | Semantic search service (interactive text-to-video) | `启动语义搜视频.bat` |
 
+For **ASE Lite**, extract `ASE-Lite-Windows-x64.zip` into a new writable folder, run `启动模型检查.bat`, select your features and click `下载或修复`. The app selects shared dependencies automatically. Close other ASE tools before installing and relaunch them afterwards. No system Python is required.
+
 For Qwen or Ming, run `启动模型检查.bat` and select the shared **ComfyUI 0.49.3** runtime (99.4 MiB) plus the required weights. The runtime includes two pinned Windows binary packages and runs offline in a child process, with no ComfyUI server, GUI or automatic updates. Existing Qwen weights remain usable. For layers, select **Ming Image 0.2 Design Layer** (29.87 GiB).
 
 ### Deep-Dive Docs (HTML, open in browser)
 
-[Open the handbook index](logic_explanation/index.html)
+[Open the handbook index](logic_explanation/index.html) · [Ming layer plans, role correction and puppet export (Chinese)](logic_explanation/manga-studio.html#layers)
 
 | Document | Description |
 |------|------|
@@ -234,10 +244,10 @@ Special thanks:
 Primary upstream projects used:
 
 - CLIP: https://github.com/openai/CLIP
-- VideoJev: https://huggingface.co/MCG-NJU/VideoJev-4B
+- VideoJev: https://huggingface.co/ZhuYuhan/VideoJev-4B
 - FG-CLIP: https://github.com/360CVGroup/FG-CLIP
 - FFmpeg: https://github.com/FFmpeg/FFmpeg
-- aslakey/shot-scale: https://huggingface.co/aslakey/shot-scale
+- aslakey/shot_scale: https://huggingface.co/aslakey/shot_scale
 
 ## License
 

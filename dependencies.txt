@@ -1,4 +1,8 @@
-Auto-scenes-extraction 发布运行环境（2026-11-27）
+ASE 精简版 · Windows x64 / CPython 3.11
+
+解压精简包，运行「启动模型检查.bat」选择功能。精简版不需要 pip，Python 组件按 A_coreUtils/runtime_manifest.json 的固定地址与 SHA-256 校验，安装在 python/Lib/ase/。下载缓存位于 models/.downloads/python/。详见 logic_explanation/manga-studio.html 的「精简版首次安装」。
+
+Auto-scenes-extraction 原完整版运行环境（2026-11-27）
 
 两个 BAT 从各自所在目录启动 python/python.exe。Jev-rerank 和美学评分的工作进程复用该解释器。项目应整目录分发，包含 python、models、templates、A_coreUtils 和配置文件。运行无需系统 Python。两个网页默认只监听 127.0.0.1。
 

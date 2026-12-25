@@ -9,7 +9,7 @@
   <div class="param-grid">
     <div class="form-line">
       <label>OCR Provider</label>
-      <select id="scriptProvider"><option value="tensorrt">TensorRT FP16（加速）</option><option value="cuda">CUDA</option></select>
+      <select id="scriptProvider"><option value="tensorrt">TensorRT FP16（加速）</option><option value="cuda"{% if prefer_cuda %} selected{% endif %}>CUDA</option></select>
       <div class="hint">TensorRT engine 缓存到 <code>templates/tensorrt_cache/hayai_ocr</code>。</div>
     </div>
     <div class="form-line">

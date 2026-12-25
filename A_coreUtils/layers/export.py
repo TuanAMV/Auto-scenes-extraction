@@ -2,13 +2,14 @@
 
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
+from A_coreUtils.path_resolver import PROJECT_ROOT as ROOT
 from PIL import Image
 from psd_tools import PSDImage
 
-from A_coreUtils.path_resolver import PROJECT_ROOT as ROOT
-
+from .parts import role_plan, separate
 from .visible_parts import split_visible
 
 
@@ -49,6 +50,68 @@ def model_parts(render, size, options):
             "file": relative(path),
             "bbox": rgba.getbbox() or (0, 0, *size),
         }
+
+
+def export_parts(folder, roles, files, errors, target=None):
+    # Use model resolution, not the upscaled PSD: small gaps and alpha fringes
+    # must match a direct import of the same Ming plates in the puppet editor.
+    items = []
+    for i, role in enumerate(roles, 1):
+        with Image.open(folder / "ming" / f"layer_{i:02}.png") as img:
+            items.append((role, img.convert("RGBA")))
+    if target is not None:
+        folder = target
+        folder.mkdir(parents=True)
+    dest = folder / "parts"
+    dest.mkdir(exist_ok=True)
+    layers, empty = [], []
+    size = items[0][1].size
+    for layer, image in separate(items, empty=empty):
+        image.save(dest / layer["file"])
+        layers.append(layer)
+    if not layers:
+        return [], empty
+    pack = folder / "puppet-parts.zip"
+    with ZipFile(pack, "w") as archive:
+        manifest = {
+            "version": 1,
+            "size": size,
+            "order": "front-to-back",
+            "layers": layers,
+            "empty": empty,
+        }
+        archive.writestr(
+            "parts.json", json.dumps(manifest, ensure_ascii=False, indent=2)
+        )
+        for layer in layers:
+            archive.write(dest / layer["file"], layer["file"])
+    files["parts_zip"] = relative(pack)
+
+    def plates():
+        for layer in reversed(layers):
+            with Image.open(dest / layer["file"]) as img:
+                yield {
+                    "tag": layer["id"],
+                    "bbox": img.getbbox(),
+                    "crop_canvas": np.asarray(img),
+                }
+
+    try:
+        save_psd(folder / "parts.psd", plates(), size)
+        files["parts_psd"] = relative(folder / "parts.psd")
+    except Exception as exc:  # noqa: BLE001 - keep the downloadable RGBA pack
+        errors.append(f"parts.psd: {exc}")
+    return [
+        {
+            "name": p["id"],
+            "role": p["role"],
+            "side": p["side"],
+            "z": z,
+            "file": relative(dest / p["file"]),
+            "box": p["box"],
+        }
+        for z, p in enumerate(reversed(layers))
+    ], empty
 
 
 def export(folder, options, report):
@@ -102,10 +165,17 @@ def export(folder, options, report):
     ):
         raise RuntimeError("原像素分层回合成校验失败。")
     composite.save(folder / "composite.png")
+    parts, empty = [], []
+    if plan := role_plan(options["plan"].splitlines()):
+        del visible, source, composite, merged
+        report(98, "拆分左右部件，打包透明贴图和绑定信息")
+        parts, empty = export_parts(folder, [r for r, _ in plan], files, errors)
     data = {
         "source_size": size,
         "layers": layers,
         "model_layers": model_layers,
+        "parts": parts,
+        "empty_parts": empty,
         "layer_count": len(model_layers),
         "outputs": files,
         "psd_error": "；".join(errors) or None,

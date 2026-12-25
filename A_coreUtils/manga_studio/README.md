@@ -15,6 +15,8 @@ Qwen 和 Ming 使用同一套固定版 ComfyUI 0.49.3。首次安装或升级时
 
 - **参考图上色**：单图和批量均直接使用模型输出，恢复原图尺寸和透明度。
 - **[Ming 分层](http://127.0.0.1:7865/manga-studio#layers)**：支持本地上传、搜索候选或工作流成图。默认 4 层，描述从前景写到背景，也可留空。支持下载原像素 PSD、模型补全 PSD、透明 PNG 和图层 ZIP。
+- **[角色拆件](../../logic_explanation/manga-studio.html#layers)**（[导出与木偶交接](../../logic_explanation/manga-studio.html#handoff)）：选「五官细分」「发丝细分」或「全身拆件」，按图修改每行的 `角色代码 | 描述`，前景在前。只有描述会传给 Ming。在「模型补全」按缩略图校正角色，点「按所选角色生成部件」即可用原任务重新打包，无需推理。空层会列出；左右按画面标记，脸部中线处没有空隙的部件保留整层。「继续细拆」将所选透明图层作为下一次分层输入。
+- **木偶部件 ZIP / 部件 PSD**：使用模型输出尺寸，保留透明边缘和对齐位置。ZIP 内 `parts.json` 按前景到背景列出贴图、角色、左右和 `[x,y,宽,高]`。在 ASE 木偶动画工作台点「Ming 拆图 → 导入漫画工作室部件 ZIP」，或调用 `import_parts(path)`。原像素 PSD 和模型补全 PSD 仍按输入原图尺寸导出。
 
 - **Frame / Mask**：RT-DETRv4-X 只在“原图”上逐页检测 frame，按原图分组写出裁切图并注册为新的“Frame 拆分”图片类型；可同时检测 text，相关 crop 按 SHA1 去重。YOLO26s-seg 只处理 Frame 拆分结果，检测 balloon 并生成黑白/彩色遮罩 PNG + manifest。
 - **向量化**：Haruka 标签、CLIP、EVIE、OmniEVIE；可展开参数面板设置 Haruka Provider/阈值、CLIP Batch/读图线程、EVIE/Omni 图像长边/维度。任务在独立进程运行，页面提供进度/日志/停止。

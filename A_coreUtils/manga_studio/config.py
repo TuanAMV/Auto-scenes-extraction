@@ -96,7 +96,8 @@ _dll_handles = {}
 
 def setup_dll_paths() -> None:
     """让 ONNX Runtime CUDA/TensorRT 使用 torch 的 CUDA 12 DLL。"""
-    site = Path(sys.prefix) / "Lib" / "site-packages"
+    runtime_dir = "ase" if (Path(sys.prefix) / "ase-lite.txt").is_file() else "site-packages"
+    site = Path(sys.prefix) / "Lib" / runtime_dir
     paths = [
         site / "torch" / "lib",
         site / "tensorrt_libs",

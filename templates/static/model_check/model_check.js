@@ -1,7 +1,10 @@
 const byId = id => document.getElementById(id);
 const selected = new Set();
+const required = new Set();
 let models = [], job = null, timer, submitting = false;
 const gib = bytes => (bytes / 2 ** 30).toFixed(2);
+const formatSize = bytes => bytes >= 2 ** 30 ? `${gib(bytes)} GiB` : bytes === 0 ? "0 MiB" :
+  `${Math.ceil(bytes / 2 ** 20)} MiB`;
 const textNode = (tag, value, style) => {
   const node = document.createElement(tag);
   node.textContent = value;
@@ -25,12 +28,42 @@ function updateControls() {
   const busy = submitting || job?.status === "running";
   for (const id of ["verify", "install"]) byId(id).disabled = busy || selected.size === 0;
   byId("refresh").disabled = busy;
-  byId("all").checked = models.length > 0 && selected.size === models.length;
-  byId("all").indeterminate = selected.size > 0 && selected.size < models.length;
-  byId("selection").textContent = "共 " + models.length + " 项，已选 " + selected.size + " 项";
+  const count = selected.size + required.size;
+  byId("all").checked = models.length > 0 && count === models.length;
+  byId("all").indeterminate = count > 0 && count < models.length;
+  const bytes = models.filter(m => selected.has(m.key) || required.has(m.key))
+    .reduce((sum, m) => sum + (m.ready ? 0 : m.remaining ?? m.download_size ?? m.size), 0);
+  byId("selection").textContent = `共 ${models.length} 项，已选 ${count} 项` +
+    (required.size ? `（含 ${required.size} 项关联依赖）` : "") +
+    (count ? `，预计最多下载 ${formatSize(bytes)}` : "");
+}
+
+function showDownloads(paths, model) {
+  paths.append(textNode("p", `也可手动下载，保留文件名放入 ${model.cache}，再点「下载或修复」。`));
+  for (const wheel of model.wheels) {
+    const row = textNode("div", "");
+    for (const [index, url] of wheel.urls.entries()) {
+      const link = textNode("a", index ? " · 备用地址" : wheel.filename);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      row.append(link);
+    }
+    row.append(textNode("div", "SHA-256: " + wheel.sha256));
+    paths.append(row);
+  }
 }
 
 function render() {
+  required.clear();
+  const add = key => {
+    for (const dep of models.find(m => m.key === key)?.requires ?? []) {
+      if (selected.has(dep) || required.has(dep)) continue;
+      required.add(dep);
+      add(dep);
+    }
+  };
+  selected.forEach(add);
   const body = byId("rows");
   const expanded = new Set([...body.querySelectorAll("details[open]")].map(d => d.dataset.key));
   body.replaceChildren();
@@ -38,11 +71,14 @@ function render() {
     const row = body.insertRow();
     const check = document.createElement("input");
     check.type = "checkbox";
-    check.checked = selected.has(model.key);
+    check.checked = selected.has(model.key) || required.has(model.key);
+    check.disabled = required.has(model.key);
     check.setAttribute("aria-label", model.label);
     check.onchange = () => {
+      const index = row.sectionRowIndex;
       if (check.checked) selected.add(model.key); else selected.delete(model.key);
-      updateControls();
+      render();
+      byId("rows").querySelectorAll("input")[index]?.focus({preventScroll:true});
     };
     const cell = row.insertCell();
     cell.className = "check";
@@ -50,16 +86,19 @@ function render() {
     const details = document.createElement("details");
     details.dataset.key = model.key;
     details.open = expanded.has(model.key);
-    details.append(textNode("summary", model.component === "runtime" ? model.label + " · 运行组件" : model.label));
+    const labelPrefix = model.component === "python" ? "Python · " : "";
+    const labelSuffix = required.has(model.key) ? " · 自动关联" : model.component === "runtime" ? " · 运行组件" : "";
+    details.append(textNode("summary", labelPrefix + model.label + labelSuffix));
     const paths = textNode("div", "", "paths");
     paths.append(textNode("div", model.directory));
     for (const name of model.missing) paths.append(textNode("div", name));
+    if (model.wheels) showDownloads(paths, model);
     details.append(paths);
     row.insertCell().append(details, textNode("p", model.repo, "repo"));
     const size = row.insertCell();
     size.className = "size";
     const downloadSize = model.download_size ?? model.size;
-    size.textContent = downloadSize < 2 ** 30 ? (downloadSize / 2 ** 20).toFixed(0) + " MiB" : gib(downloadSize) + " GiB";
+    size.textContent = formatSize(downloadSize);
     const label = !model.ready ? "待修复" : model.verified ? "校验通过" : "文件齐全";
     row.insertCell().append(textNode("span", label, model.ready ? "status" : "status missing"));
   }
@@ -89,7 +128,7 @@ function showTask(state) {
     timer = setTimeout(poll, 600);
   } else {
     const results = new Map(state.results.map(m => [m.key, m]));
-    models = models.map(m => results.has(m.key) ? {...results.get(m.key), verified: true} : m);
+    models = models.map(m => results.has(m.key) ? {...m, ...results.get(m.key), verified: true} : m);
     render();
   }
 }
@@ -123,6 +162,11 @@ byId("stop").onclick = async () => {
   catch (error) { notify(error.message); }
 };
 scan().then(async () => {
+  const key = new URLSearchParams(location.search).get("select");
+  if (models.some(m => m.key === key)) {
+    selected.add(key);
+    render();
+  }
   const {task} = await api("task");
   if (task.status === "running") showTask(task);
 }).catch(e => notify(e.message));

@@ -8,16 +8,17 @@
 </head>
 <body id="top">
 <a class="skip" href="#main">跳到正文</a>
-<header class="mast"><div class="wrap"><span class="brand">ASE 逻辑手册</span></div></header>
+<header class="mast"><div class="wrap"><a class="brand" href="index.html">ASE 逻辑手册</a><nav aria-label="手册文档"><a href="index.html">手册目录</a><a href="#layers">Ming 分层</a></nav></div></header>
 <main id="main">
 <div class="hero"><div class="wrap">
 <div class="crumb">使用说明<span aria-hidden="true">/</span>Manga Studio</div>
 <h1>Manga Studio 使用说明</h1>
-<p class="subtitle">发布版 ASE v1.4.0 · 从整页漫画拆格、查找画面和识别台词，到单图修补、批处理与人物分层。</p>
+<p class="subtitle">发布版 ASE v1.5.1 · 从整页漫画拆格、查找画面和识别台词，到单图修补、批处理与人物分层。</p>
 </div></div>
 <div class="reading wrap">
 <nav class="toc" aria-label="本页目录"><span class="toc-title">本页目录</span><ol>
 <li><a href="#start">1. 启动与选择漫画</a></li>
+<li><a href="#lite">1.1 精简版首次安装</a></li>
 <li><a href="#models">2. 模型检查与显存</a></li>
 <li><a href="#frames">3. Frame 拆分与气泡遮罩</a></li>
 <li><a href="#vector">4. 向量化与标签阈值</a></li>
@@ -25,11 +26,15 @@
 <li><a href="#script">6. 剧本提纯（OCR）</a></li>
 <li><a href="#single">7. 单图工作流</a></li>
 <li><a href="#graph">8. 自由生图、节点与批处理</a></li>
-<li><a href="#layers">9. 分层与 PSD 导出</a></li>
+<li><a href="#layers">9. Ming 分层与角色拆件</a></li>
+<li><a href="#parts">9.1 选方案与写描述</a></li>
+<li><a href="#rebind">9.2 校正角色与继续细拆</a></li>
+<li><a href="#handoff">9.3 PSD 与木偶部件 ZIP</a></li>
 <li><a href="#storage">10. 文件位置与任务清理</a></li>
 </ol></nav>
 <details class="mobile-toc"><summary>本页目录</summary><nav aria-label="章节"><ol>
 <li><a href="#start">1. 启动与选择漫画</a></li>
+<li><a href="#lite">1.1 精简版首次安装</a></li>
 <li><a href="#models">2. 模型检查与显存</a></li>
 <li><a href="#frames">3. Frame 拆分与气泡遮罩</a></li>
 <li><a href="#vector">4. 向量化与标签阈值</a></li>
@@ -37,16 +42,20 @@
 <li><a href="#script">6. 剧本提纯（OCR）</a></li>
 <li><a href="#single">7. 单图工作流</a></li>
 <li><a href="#graph">8. 自由生图、节点与批处理</a></li>
-<li><a href="#layers">9. 分层与 PSD 导出</a></li>
+<li><a href="#layers">9. Ming 分层与角色拆件</a></li>
+<li><a href="#parts">9.1 选方案与写描述</a></li>
+<li><a href="#rebind">9.2 校正角色与继续细拆</a></li>
+<li><a href="#handoff">9.3 PSD 与木偶部件 ZIP</a></li>
 <li><a href="#storage">10. 文件位置与任务清理</a></li>
 </ol></nav></details>
 <article>
 <h2 id="start">1. 启动与选择漫画</h2>
-<p>双击<code>启动漫画工作台.bat</code>启动工作台。浏览器地址为<code>http://127.0.0.1:7865/manga-studio</code>。主程序小包与运行环境分别下载。使用配套环境时可直接启动。旧环境可运行 <code>python\python.exe -m pip install -r requirements-manga-studio.txt</code> 补齐工作台依赖。</p>
+<p>双击<code>启动漫画工作台.bat</code>，浏览器地址为<code>http://127.0.0.1:7865/manga-studio</code>。已有完整环境可以直接启动。精简版缺组件时会打开检查页并预选启动依赖；按下面的<a href="#lite">首次安装步骤</a>操作后再启动。</p>
 <div class="card">
 <div class="step"><span class="step-num">1</span><div class="step-text">想用文字找整页漫画，先选择漫画文件夹，在「向量化」勾选 EVIE，建好索引后到「搜索」输入场景描述。</div></div>
 <div class="step"><span class="step-num">2</span><div class="step-text">想整理单格或台词，先对原图执行 Frame 拆分。勾选「Text 裁切」可以接着做剧本提纯。拆出的 Frame 可独立建索引，也可以用来生成气泡遮罩。</div></div>
 <div class="step"><span class="step-num">3</span><div class="step-text">搜索结果可加入候选片单。打开片单可以导出原图、交给批量工作流处理，或在「分层」里选择候选图。</div></div>
+<div class="step"><span class="step-num">4</span><div class="step-text">只有一张立绘，可跳过漫画文件夹和向量化，直接到<a href="#layers">分层</a>。已有分层结果，跳到<a href="#rebind">角色校正</a>或<a href="#handoff">木偶部件导出</a>。</div></div>
 </div>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
@@ -57,6 +66,19 @@
 <tr data-fields="presetSelect"><td>参数预设</td><td>加载、保存、设为默认</td><td>保存常用的拆格、向量化、搜索和 OCR 参数。加载或设为默认后，屏幕上的值可能与本手册的初始值不同。图像工作流在自己的预设选择器中保存节点。</td></tr>
 </tbody></table></div>
 
+<h3 id="lite">1.1 精简版首次安装</h3>
+<p>将 <code>ASE-Lite-Windows-x64.zip</code> 解压到可写的空文件夹，内含四个工具、嵌入式 Python 和下载所需的基础依赖。关闭运行中的 ASE 工作台，双击 <code>启动模型检查.bat</code>。按下表勾选，检查关联项和下载量，点「下载或修复」。等校验结束后，重新双击对应的启动脚本。</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">要做什么</th><th scope="col">勾选</th><th scope="col">从空目录首次下载约需</th></tr></thead>
+<tbody>
+<tr><td>先开漫画界面、查看已有素材</td><td>基础图像与索引</td><td>88 MiB</td></tr>
+<tr><td>漫画拆格</td><td>RT-DETR</td><td>3.25 GiB，含模型与 CUDA 运行组件</td></tr>
+<tr><td>人物分层</td><td>Ming Image 0.2 Design Layer</td><td>32.74 GiB，含模型与 ComfyUI 引擎</td></tr>
+<tr><td>视频检索</td><td>视频提纯与语义搜索 + FG-CLIP2 或 OpenAI CLIP</td><td>运行组件与 FFmpeg 共约 2.97 GiB，另加所选模型</td></tr>
+</tbody></table></div>
+<p>共用组件只下载一次。表中是下载量，磁盘还需容纳解压文件和缓存。没装 TensorRT 时优先用 CUDA；要启用 TensorRT，请另选「TensorRT 加速」。</p>
+<p>断网、停止或重启后，保留 <code>.part</code> 文件，重新选中项目并点「下载或修复」。安装器会尝试续传，若下载源均不支持续传，则重下当前文件。通过 SHA-256 校验的文件直接复用。「重新检查」只核对文件大小，怀疑损坏时点「完整校验」。</p>
+<p>也可以展开 Python 组件，按列出的地址手动下载，保留文件名放入 <code>models/.downloads/python/</code> 后再点「下载或修复」。安装器按固定清单检查文件大小和 SHA-256，安装到 <code>python/Lib/ase/</code>。确认能运行后可删除已下载的 <code>.whl</code> 缓存；保留缓存可用于离线修复。</p>
 <h2 id="models">2. 模型检查与显存</h2>
 <p>双击根目录的<code>启动模型检查.bat</code>，在独立窗口勾选要用的模型。「完整校验」核对文件 SHA-256，「下载或修复」补齐所选文件。缺少可选模型时，可以启动工作台并使用依赖已经齐全的功能。</p>
 <p>拆格只需 RT-DETR。要做气泡遮罩再选 YOLO，要读台词再选 Hayai。CLIP 文搜图要同时准备图像索引模型和查询模型。Qwen 和 Ming 分层共用固定的 ComfyUI 0.49.3 推理引擎。首次使用或从旧版升级时，在「启动模型检查.bat」勾选该运行组件和需要的模型，点击「下载或修复」。之后离线推理，无需另开服务，不自动更新。Qwen 按任务选择基础模型、对应速度 LoRA 和功能组件。带遮罩的 Qwen 补画使用 Fun Union，扩图使用 Outpaint，Restore 降噪使用 Restore LoRA。</p>
@@ -71,7 +93,7 @@
 <tr><td>Hayai OCR</td><td><code>JustANormalTinkerer/hayai-ocr-v2.7-supernova-onnx</code></td><td>文字识别和竖排/横排阅读顺序判断。</td><td>4 GB 起。TensorRT engine 会占系统盘空间。</td></tr>
 <tr><td>Qwen Image 2.1</td><td><code>Comfy-Org/Qwen-Image-2.1</code>。本地 <code>models/qwen-image-2.1</code></td><td>去线、修补、抠图、扩图、上色和生成。Turbo8 / Pruna6 是速度 LoRA，Restore / Outpaint 是功能 LoRA。</td><td>本版 INT8 已在 16 GB 卡实测。显存吃紧时降低边长并串行执行。</td></tr>
 <tr><td>ComfyUI 0.49.3</td><td><code>models/ComfyUI-0.49.3</code></td><td>Qwen 和 Ming 共用，含 comfy-aimdo 0.6.2 和 comfy-kitchen 0.2.44。下载约 99.4 MiB。</td><td>由图像任务子进程按需加载，任务结束后释放显存。</td></tr>
-<tr><td>Ming Image 0.2 Design Layer</td><td><code>Comfy-Org/Ming-Image</code>，约 29.87 GiB</td><td>分层模型、INT8 文本编码器和 VAE，共 3 个文件。无需独立深度模型。</td><td>需支持 BF16 的 CUDA 显卡。RTX 5090 D、512 档、2 层实测 PyTorch 峰值 21.61 GiB。增加层数或选 1024 档会提高需求。</td></tr>
+<tr><td>Ming Image 0.2 Design Layer</td><td><code>Comfy-Org/Ming-Image</code>，约 29.87 GiB</td><td>分层模型、INT8 文本编码器和 VAE，共 3 个文件。无需独立深度模型。</td><td>需支持 BF16 的 CUDA 显卡。RTX 5090 D、512 档实测 PyTorch 峰值分配：2 层 21.61 GiB，10 层 21.63 GiB。建议 32 GB 显存留出余量。</td></tr>
 <tr><td>Real-ESRGAN</td><td>GitHub release <code>realesrgan-ncnn-vulkan</code></td><td>动画图片二倍超分，和 Qwen 修补互相独立。</td><td>2 GB 起。</td></tr>
 </tbody></table></div>
 <p>全量模型约占 54.2 GiB 磁盘，可复用已有文件。模型检查按清单识别远端仓库名、本地别名和支持的 Hugging Face 缓存目录。先选所需条目，可以看到这次需要补齐什么。</p>
@@ -233,19 +255,73 @@
 <tr><td>参考图上色<code>colorize</code></td><td>图像 + 参考图 → 图像</td><td>两路图像均必需。把线稿接到图像端口，把配色图接到参考图端口，使用共用 Qwen 参数和推理长边。</td></tr>
 </tbody></table></div>
 
-<h2 id="layers">9. 分层与 PSD 导出</h2>
-<p>Ming Image 0.2 Design Layer 按前后顺序生成透明图层。可让模型自动拆分，也可逐层描述。旧分层结果仍可预览和下载。</p>
+<h2 id="layers">9. Ming 分层与角色拆件</h2>
+<p>启动漫画工作台后打开<a href="http://127.0.0.1:7865/manga-studio#layers">分层页（7865）</a>。可直接上传一张立绘，无需先拆格或建立索引。首次使用先按<a href="#models">第 2 节</a>检查 Ming Image 0.2 Design Layer 和共用的 ComfyUI 0.49.3 引擎。旧分层结果仍可预览和下载。</p>
+<div class="diagram-box">
+<div class="diagram-item"><strong>选图</strong>优先选单个人物、手脚与身体轮廓分开的图片。</div>
+<div class="diagram-item"><strong><a href="#parts">定方案</a></strong>按要动的部位选预设，改描述，先用 512 档点「开始分层」。</div>
+<div class="diagram-item"><strong><a href="#rebind">对照缩略图</a></strong>在「模型补全」校正角色，切到「木偶部件」看左右是否分开。</div>
+<div class="diagram-item"><strong><a href="#handoff">选文件</a></strong>回原图修图用原像素 PSD，做动画用木偶部件 ZIP。</div>
+</div>
+<h3 id="parts">9.1 先决定要让哪里动</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">方案</th><th scope="col">适用画面</th><th scope="col">拆完先看什么</th></tr></thead>
+<tbody data-fields="lyPlans">
+<tr><td>自动分层 · 4 层</td><td>分离人物和景物，或先看模型如何理解遮挡。</td><td>描述留空。要用于木偶，可在生成后给各层指定角色。</td></tr>
+<tr><td>五官细分 · 12 层</td><td>脸部较大的半身像，需要转动视线、眨眼和说话。</td><td>睫毛、虹膜、眼白应各有一层，脸底不应残留第二双眼睛。眼睛太小时可合并为整眼。</td></tr>
+<tr><td>发丝细分 · 10 层</td><td>希望呆毛回弹、发穗拖尾、刘海分束摆动。</td><td>呆毛与头顶分开，侧发与后发分开。预设用三行刘海分别描述中束、画左和画右。</td></tr>
+<tr><td>全身拆件 · 12 层</td><td>准备挥手、抬脚，或让裙摆随身体摆动。</td><td>检查上臂、前臂、手掌和大腿、小腿、脚靴的接缝。预设将五官留在脸上，不会同时拆出眼皮。</td></tr>
+</tbody></table></div>
+<p>点预设会重填层数和描述。按实际画面删掉没有的配饰，并同步改层数。描述从前往后写，背景最后。可全写普通描述；要预先指定角色，每行都用 <code>角色代码 | 描述</code>。工作台保留代码用于绑定，只把竖线右侧的内容交给 Ming。</p>
+<p>例如，想先试呆毛和刘海，把「图层数量」设为 4，再把这四行粘进「图层描述」：</p>
+<pre>ahoge | Single curled strand above the crown.
+fringe | Front bangs over the forehead.
+body | The rest of the character, including face and back hair.
+background | Background behind the character.</pre>
+<details class="card"><summary>自定义分层时，可用哪些角色代码？</summary>
+<p>按实际部件选代码，不要自行加 L / R 后缀。左右由工作台根据贴图判断。</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">部位</th><th scope="col">角色代码</th></tr></thead>
+<tbody>
+<tr><td>发丝与饰品</td><td><code>ahoge</code> 呆毛、<code>fringe</code> 刘海、<code>lock</code> 侧发或发穗、<code>hair</code> 后发、<code>ribbons</code> 发带</td></tr>
+<tr><td>眉眼</td><td><code>brows</code> 眉毛、<code>lashes</code> 睫毛、<code>iris</code> 虹膜、<code>white</code> 眼白、<code>eyes</code> 整眼</td></tr>
+<tr><td>脸部</td><td><code>face</code> 脸、<code>ear</code> 耳朵、<code>cheek</code> 脸颊、<code>nose</code> 鼻子、<code>mouth</code> 嘴</td></tr>
+<tr><td>身体与服装</td><td><code>body</code> 身体、<code>tie</code> 领结、<code>skirt</code> 裙摆</td></tr>
+<tr><td>手臂和腿脚</td><td><code>arm</code> 上臂、<code>elbow</code> 前臂、<code>hand</code> 手掌、<code>leg</code> 大腿、<code>knee</code> 小腿、<code>foot</code> 脚靴</td></tr>
+<tr><td>其他</td><td><code>part</code> 自由部件、<code>background</code> 背景</td></tr>
+</tbody></table></div>
+</details>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">界面参数</th><th scope="col">默认值与可选范围</th><th scope="col">用途与调整效果</th></tr></thead>
 <tbody>
 <tr data-fields="lyInput lyUpload"><td>输入图 / 选择图片</td><td>搜索候选、工作流分层候选或本地上传</td><td>选中要分层的图。工作流结果需先点「加入分层候选」。选本地来源后，再用文件选择器载入图片。</td></tr>
-<tr data-fields="layers"><td>图层数量</td><td>默认 4，范围 2–12</td><td>控制模型生成的图层数。原像素版可能另含未归类区域。</td></tr>
-<tr data-fields="resolution"><td>分辨率</td><td>512（默认）、1024</td><td>推理画布按输入比例和档位对应的面积计算，宽高取 16 的倍数。PSD 按原图尺寸导出。</td></tr>
+<tr data-fields="layers"><td>图层数量</td><td>默认 4 层，可选 2–12 层</td><td>设置生成的透明层数，不包含整图预览。层数越多，计算开销越高。</td></tr>
+<tr data-fields="resolution"><td>分辨率</td><td>512 · 标准（默认）或 1024 · 精细</td><td>按等面积调整输入，宽高取 16 的倍数。先用 512 检查分层方案；发丝、睫毛细节不足且显存允许时，再用 1024。</td></tr>
+<tr data-fields="plan lyPlan"><td>图层描述</td><td>默认空白，最多 3200 字</td><td>留空自动拆分。手动指定时每行写一层，从最前方到最远处，背景放最后。非空行数须与图层数量一致。</td></tr>
 <tr data-fields="seed"><td>随机种子</td><td>42，整数 0–4294967295</td><td>同图、同设置对比时保持种子一致，换一个种子可尝试不同的生成结果。</td></tr>
-<tr data-fields="plan lyPlan"><td>图层描述</td><td>可留空，最多 3200 字</td><td>从前景到背景，每行写一层，非空行数须等于图层数量。留空时自动分层。</td></tr>
 <tr data-fields="lyHistory"><td>最近的分层结果</td><td>从已保存的结果中选择</td><td>切换历史记录可以重新预览与下载，不需要再推理。</td></tr>
 </tbody></table></div>
-<p class="note">需要叠回原图时，下载「原像素 PSD」。它按可见原像素分层，剩余像素放入「未归类原图区域」。需要被发丝或衣物挡住的部分时，下载「模型补全 PSD」。这些区域由模型推测。可切换预览并下载各层透明 PNG、Ming 图层 ZIP 和图层清单。</p>
+<h3 id="rebind">9.2 缩略图和描述对不上，还是两个部位画在了一起？</h3>
+<div class="card">
+<div class="step" data-fields="lyGenerated lyBind"><span class="step-num">1</span><div class="step-text"><strong>画对了，名称错了：</strong>切到「模型补全」，按每张缩略图下拉选择实际角色。例如图里是带瞳孔和睫毛的一整只眼，就选「整眼」。点「按所选角色生成部件」，在同一条历史里重新打包，无需再跑模型。</div></div>
+<div class="step" data-fields="lyParts"><span class="step-num">2</span><div class="step-text"><strong>检查左右：</strong>点「木偶部件」看结果。L / R 指画面左 / 右。眉、眼、手脚等成对部件只有两侧都有主体、且脸部中线有空隙时才拆开。找不到脸时以画布中心为准。连成一片会保留整层，空层跳过并列出，所以部件数可能多于或少于计划层数。</div></div>
+<div class="step" data-fields="lyGallery lyRun"><span class="step-num">3</span><div class="step-text"><strong>画在一起：</strong>如脸和五官仍在同一张图，点该层「继续细拆」。输入切到「细拆图层」，方案重置为自动。重新写只针对这一层的描述，再点「开始分层」。这会新跑一次 Ming，保留原结果，不会自动合回原工程。</div></div>
+</div>
+<p class="info">实测例子：星澜半身像用「五官细分」、512 档、种子 42，首层为空，第 2–4 层实际是刘海、眉毛、整眼。按缩略图校正后，12 个模型层得到 15 个部件。换图时按画面判断，别照搬层号。</p>
+<h3 id="handoff">9.3 下载哪一个文件？</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">下载项</th><th scope="col">画布</th><th scope="col">用途</th></tr></thead>
+<tbody data-fields="lyDownloads">
+<tr data-fields="lyVisible"><td>原像素 PSD</td><td>输入原图尺寸</td><td>「原像素」只分配可见像素。保留「未归类原图区域」，叠回去可还原输入图。</td></tr>
+<tr><td>模型补全 PSD</td><td>输入原图尺寸</td><td>检查或修补被头发、手臂挡住的区域。这些像素由模型推测，可能与原图有差异。</td></tr>
+<tr><td>Ming 图层 ZIP</td><td>模型尺寸</td><td>保留模型生成的透明图层。需要单层 PNG 可在缩略图点「下载」。</td></tr>
+<tr><td>部件 PSD</td><td>模型尺寸</td><td>在绘图软件中查看按角色拆好的部件。补画后导出透明 PNG 时保留完整画布，不要裁掉透明边缘。</td></tr>
+<tr><td><strong>木偶部件 ZIP</strong></td><td>模型尺寸</td><td><code>puppet-parts.zip</code> 包含同画布 RGBA 贴图和 <code>parts.json</code>。清单按前景到背景记录角色、左右和位置。导入木偶请用这一份。</td></tr>
+</tbody></table></div>
+<p class="note">找不到「木偶部件 ZIP」时，在有「模型补全」的结果里先<a href="#rebind">指定角色并生成部件</a>，确认至少有一个有效部件。若刚做过校正，请重新下载，之前保存的 ZIP 不会随历史记录更新。</p>
+<p><strong>交给动画工作台：</strong>ASE 发布版的漫画工作台负责导出部件。制作动画需要单独运行 Cut_DetectScene 中的 <code>run_ming_puppet.bat</code>。打开<a href="http://127.0.0.1:7894/">ASE 木偶动画工作台（7894）</a>，点「＋ Ming 拆图 → 导入漫画工作室部件 ZIP」，选择下载的包，无需解压或再次推理。</p>
+<p>新工程中逐层「独显」，在「绑定」检查角色、父层及裁剪。呆毛的根针应在头顶连接处；虹膜裁剪到同侧眼白后，再到「表情」调「双眼闭合」和「上眼皮行程占比」（默认 0.88）。详细步骤见 Cut_DetectScene 的逻辑手册「ASE 木偶动画」。</p>
+<p class="label">实现与验证：<a href="../templates/static/manga_studio/layers.js">方案与预览</a> · <a href="../A_coreUtils/layers/parts.py">角色与左右判定</a> · <a href="../A_coreUtils/layers/export.py">PSD 与部件包</a> · <a href="../A_coreUtils/manga_studio/layer_routes.py">历史与重新打包</a> · <a href="../tests/test_layer_export.py">分层导出测试</a></p>
 
 <h2 id="storage">10. 文件位置与任务清理</h2>
 <div class="table-wrap"><table>
@@ -253,6 +329,7 @@
 <tbody>
 <tr><td>漫画索引</td><td>indexes/&lt;漫画向量文件夹&gt;/&lt;模型&gt;/</td><td>模型分别存储。Frame 索引父目录使用 __frames 后缀，与整页索引区分。</td></tr>
 <tr><td>拆格、遮罩与剧本</td><td>output/manga_studio/crops/&lt;书名&gt;/</td><td>分别查看 frames、text、masks、script。若指定了裁切父目录，在自选位置查找。</td></tr>
+<tr><td>Ming 分层</td><td>output/manga_studio/layers/runs/&lt;任务编号&gt;/</td><td>ming/ 保存模型原层。首次生成的部件图在 parts/，重新校正的版本在 bindings/ 下。最近一次校正记录在 binding.json，建议从分层历史下载对应结果。</td></tr>
 <tr><td>候选导出</td><td>output/manga_studio/exports/</td><td>默认按候选片单和时间分目录，可在片单自选目录。</td></tr>
 <tr><td>任务日志 / 停止</td><td>output/manga_studio/jobs/</td><td>任务面板可看进度、停止任务或收起面板。「清理 7 天前任务日志」只清过期任务日志。</td></tr>
 <tr><td>临时文件 / 引擎缓存</td><td>temp/manga_studio/tmp/、templates/tensorrt_cache/</td><td>「清理临时文件」清空工作台 tmp。TensorRT 引擎单独缓存，以便后续任务复用。</td></tr>
@@ -261,5 +338,6 @@
 </article>
 </div>
 </main>
+<footer class="foot wrap"><a href="index.html">手册目录</a><a href="#top">返回顶部 ↑</a></footer>
 </body>
 </html>

@@ -10,5 +10,7 @@ output/
 ASEv*.zip
 ASE v*.zip
 python.zip
+deliverables/ase-lite/*.zip
+deliverables/ase-lite/*.partial
 python.zip.baiduyun.uploading.cfg
 templates/tensorrt_cache/

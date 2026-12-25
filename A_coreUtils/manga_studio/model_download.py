@@ -15,6 +15,10 @@ class DownloadError(RuntimeError):
     pass
 
 
+class _RangeUnavailable(DownloadError):
+    """Try another mirror without losing the saved prefix."""
+
+
 def sources(model, spec):
     if "archive" in model:
         return [model["archive"]["url"], *model["archive"].get("alternates", [])]
@@ -32,8 +36,8 @@ def sources(model, spec):
     return urls
 
 
-def _read(url, part, size, progress):
-    offset = part.stat().st_size if part.exists() else 0
+def _read(url, part, size, progress, *, restart=False):
+    offset = part.stat().st_size if part.exists() and not restart else 0
     headers = {"Accept-Encoding": "identity"}
     host = urlsplit(url).hostname
     if host == "api.github.com":
@@ -45,6 +49,8 @@ def _read(url, part, size, progress):
     if offset:
         headers["Range"] = f"bytes={offset}-"
     with requests.get(url, headers=headers, stream=True, timeout=(7, 35)) as response:
+        if offset and response.status_code in (200, 416):
+            raise _RangeUnavailable("下载源不支持从当前位置续传")
         response.raise_for_status()
         if response.status_code == 206:
             match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", response.headers.get("Content-Range", ""))
@@ -60,14 +66,19 @@ def _read(url, part, size, progress):
         length = response.headers.get("Content-Length")
         if length is not None and int(length) != end - offset:
             raise DownloadError("镜像文件长度与清单不符")
-        progress(offset, host)
+        source = host
+        if offset:
+            source = f"{host} · 从 {offset:,} 字节续传"
+        elif restart:
+            source = f"{host} · 下载源不支持续传，重新下载当前文件"
+        progress(offset, source)
         with part.open("ab" if offset else "wb") as stream:
             for block in response.iter_content(128 * 1024):
                 if offset + len(block) > end:
                     raise DownloadError("镜像返回了多余的数据")
                 stream.write(block)
                 offset += len(block)
-                progress(offset, host)
+                progress(offset, source)
         if offset != end:
             raise DownloadError("下载中断，已保存收到的数据")
 
@@ -78,19 +89,27 @@ def fetch(target, spec, urls, progress=lambda count, host: None):
     target.parent.mkdir(parents=True, exist_ok=True)
     part = target.with_name(target.name + "." + spec["sha256"][:16] + ".part")
     failures, auth = [], []
-    for url in urls:
+    # Defer a full transfer until all mirrors have had a chance to resume.
+    queue = [(url, False) for url in urls]
+    for url, restart in queue:
         host = urlsplit(url).hostname
-        for attempt in range(2):
+        for _ in range(2):
             try:
                 if part.exists() and part.stat().st_size > spec["size"]:
                     part.unlink()
                 while not part.exists() or part.stat().st_size < spec["size"]:
-                    _read(url, part, spec["size"], progress)
+                    _read(url, part, spec["size"], progress, restart=restart)
+                    restart = False
                 if not verified(part, spec):
                     part.unlink()
                     raise DownloadError("SHA-256 不一致，已丢弃错误数据")
                 os.replace(part, target)
                 return
+            except _RangeUnavailable as exc:
+                failures.append(f"{host}: {exc}")
+                if (url, True) not in queue:
+                    queue.append((url, True))
+                break
             except requests.HTTPError as exc:
                 code = exc.response.status_code
                 failures.append(f"{host}: HTTP {code}")
@@ -111,9 +130,10 @@ def fetch(target, spec, urls, progress=lambda count, host: None):
 def install(key, root=MODELS, progress=lambda count, name: None):
     model = MANIFEST[key]
     _, files = paths(key, root)
+    # Keep a verified bundled variant (e.g. the patched FG-CLIP2 implementation).
+    if ("archive" in model or model.get("variants")) and inventory(key, root, deep=True)["ready"]:
+        return
     if "archive" in model:
-        if inventory(key, root, deep=True)["ready"]:
-            return
         spec = model["archive"]
         archive = root / ".downloads" / spec.get("filename", Path(spec["url"]).name)
         fetch(archive, spec, sources(model, spec), progress)

@@ -5,4 +5,5 @@ models/MCG-NJU--VideoJev-4B/snapshots/master 用于 Jev-rerank 和可选美学�
 models/aslakey_shot_scale 用于可选景别分析。
 models/ffmpeg/bin 包含 ffmpeg.exe、ffprobe.exe 和匹配的动态库，用于取帧、读取媒体信息和导出。
 
-漫画工作台使用 A_coreUtils/manga_studio/model_manifest.json 锁定 17 组文件的仓库、大小、SHA-256 和名称映射。在模型检查页按功能下载或校验。
+启动模型检查.bat 可按功能下载和校验上述模型、漫画模型和 FFmpeg。A_coreUtils/manga_studio/model_manifest.json 锁定仓库、版本、大小、SHA-256 和名称映射。
+精简版还会读取 A_coreUtils/runtime_manifest.json。勾选「视频提纯与语义搜索」和至少一种嵌入模型；复核、美学评分、景别分析可按需另选。

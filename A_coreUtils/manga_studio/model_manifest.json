@@ -35,7 +35,7 @@
     "modelscope": "Xenova/clip-vit-large-patch14"
   },
   "clip_query": {
-    "label": "OpenAI CLIP 查询 / 图像预处理",
+    "label": "OpenAI CLIP · 视频检索 / 漫画查询与预处理",
     "repo": "openai/clip-vit-large-patch14",
     "revision": "32bd64288804d66eefd0ccbe215aa642df71cc41",
     "directory": "openai-clip-vit-large-patch14",
@@ -528,16 +528,13 @@
     "label": "FFmpeg 视频运行组件",
     "component": "runtime",
     "repo": "FFmpeg-Builds/FFmpeg-Builds",
-    "revision": "n9.1-latest",
+    "revision": "autobuild-2026-11-30-12-45",
     "directory": "ffmpeg",
     "archive": {
-      "filename": "ffmpeg-n9.1-latest-win64-gpl-shared-9.1.zip",
-      "url": "https://api.github.com/repos/FFmpeg-Builds/FFmpeg-Builds/releases/assets/812941087",
-      "sha256": "f42e32a03430f16296a919db0c00aa4d03ff6c4897cf26c593f6c168791f0085",
-      "size": 92157990,
-      "alternates": [
-        "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-win64-gpl-shared-9.1.zip"
-      ]
+      "filename": "ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip",
+      "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip",
+      "sha256": "65b78c3dd8e2885e1ac98f8ff39ae04fde4d88e9373fe30f24b87a4644ff3df4",
+      "size": 92165160
     },
     "files": [
       {"remote": "LICENSE.txt", "local": "LICENSE.txt", "size": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"},
@@ -566,6 +563,225 @@
         {"remote": "bin/swresample-7.dll", "local": "bin/swresample-7.dll", "size": 751616, "sha256": "ded7ebe41143bdc1d30b5adc6a3f83c07821637de419c2ba86cfc65a03f656c3"},
         {"remote": "bin/swscale-10.dll", "local": "bin/swscale-10.dll", "size": 2512896, "sha256": "17f1cd3f9cc7818d5b84faeba77888854d712aba2599f9d25314b8e080af09de"}
       ]
+    ]
+  },
+  "fgclip2": {
+    "label": "FG-CLIP2 · 视频向量化与文本检索",
+    "repo": "qihoo360/fg-clip2-base",
+    "revision": "430fbc8a912c86fd4de601381b6245a0edab22f0",
+    "directory": "qihoo360-fg-clip2-base",
+    "files": [
+      {
+        "remote": "config.json",
+        "size": 1107,
+        "sha256": "030a2f607e2090c2bd580be40361f228e7849381f025e5e2dc8955c84d53fb8f"
+      },
+      {
+        "remote": "configuration_fgclip2.py",
+        "size": 13267,
+        "sha256": "a554895ce535aacb123cbca527376b8bf97186201f80130d4925b44895674187"
+      },
+      {
+        "remote": "model.safetensors",
+        "size": 1535264416,
+        "sha256": "5328bf1538afb4b7f4aa844f749655285d0d79490f31a25aeefc5603d9b173fe"
+      },
+      {
+        "remote": "modeling_fgclip2.py",
+        "size": 60139,
+        "sha256": "190fd0710336a885b74a1a2b3a7054824cd095d28348833ff45f5c0a3458c2d1"
+      },
+      {
+        "remote": "preprocessor_config.json",
+        "size": 393,
+        "sha256": "1125703e5446d5b6ff4d5893a33bac128cdd21dc12e3dad2469a648fb0ae3bf7"
+      },
+      {
+        "remote": "special_tokens_map.json",
+        "size": 636,
+        "sha256": "baec30ea10906f16adb8c18af7a34023002c1746542612b8b41c9f09e1351351"
+      },
+      {
+        "remote": "tokenizer.json",
+        "size": 34356304,
+        "sha256": "58a1696e79c9d97937389ed116f552a15c84811d7b8023918b86f4bc5775b1b0"
+      },
+      {
+        "remote": "tokenizer.model",
+        "size": 4241003,
+        "sha256": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2"
+      },
+      {
+        "remote": "tokenizer_config.json",
+        "size": 40160,
+        "sha256": "607049b4766b302a66e31906a6b4729e01f623597c82262fb52e552f0d4f7fb4"
+      }
+    ],
+    "variants": [
+      [
+        {
+          "remote": "config.json",
+          "size": 1107,
+          "sha256": "030a2f607e2090c2bd580be40361f228e7849381f025e5e2dc8955c84d53fb8f"
+        },
+        {
+          "remote": "configuration_fgclip2.py",
+          "size": 13267,
+          "sha256": "a554895ce535aacb123cbca527376b8bf97186201f80130d4925b44895674187"
+        },
+        {
+          "remote": "model.safetensors",
+          "size": 1535264416,
+          "sha256": "5328bf1538afb4b7f4aa844f749655285d0d79490f31a25aeefc5603d9b173fe"
+        },
+        {
+          "remote": "modeling_fgclip2.py",
+          "size": 59928,
+          "sha256": "9170e16c0f372375c9f0e3d3ea37b230cf501e335006235ca29e5e348795fa57"
+        },
+        {
+          "remote": "preprocessor_config.json",
+          "size": 393,
+          "sha256": "1125703e5446d5b6ff4d5893a33bac128cdd21dc12e3dad2469a648fb0ae3bf7"
+        },
+        {
+          "remote": "special_tokens_map.json",
+          "size": 636,
+          "sha256": "baec30ea10906f16adb8c18af7a34023002c1746542612b8b41c9f09e1351351"
+        },
+        {
+          "remote": "tokenizer.json",
+          "size": 34356304,
+          "sha256": "58a1696e79c9d97937389ed116f552a15c84811d7b8023918b86f4bc5775b1b0"
+        },
+        {
+          "remote": "tokenizer.model",
+          "size": 4241003,
+          "sha256": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2"
+        },
+        {
+          "remote": "tokenizer_config.json",
+          "size": 40160,
+          "sha256": "607049b4766b302a66e31906a6b4729e01f623597c82262fb52e552f0d4f7fb4"
+        }
+      ]
+    ]
+  },
+  "videojev": {
+    "label": "VideoJev-4B · 视频复核与美学评分",
+    "repo": "ZhuYuhan/VideoJev-4B",
+    "revision": "b614f1a6248ba1f169cd3bec9e4392758b566e5d",
+    "directory": "MCG-NJU--VideoJev-4B/snapshots/master",
+    "files": [
+      {
+        "remote": "chat_template.jinja",
+        "size": 7756,
+        "sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "ms_revision": "e794729817b5fe88d1c09cf6a151ac08b09c0692"
+      },
+      {
+        "remote": "config.json",
+        "size": 4433,
+        "sha256": "3405aecbcbe6fc8beefddfe9554aa0c7fa6b456ba8a292a8604f52434fbf634e",
+        "ms_revision": "10c9fda7209c53cc1527e42837a49cffc63cba05"
+      },
+      {
+        "remote": "configuration_videojev.py",
+        "size": 1862,
+        "sha256": "b91c4bc181fe31b8297a80429f036782dc3331a3da84f1fca1203b6bf1413127",
+        "ms_revision": "a035f526464ecbb53c8d59c21547cdff54e09147"
+      },
+      {
+        "remote": "model-00001-of-00002.safetensors",
+        "size": 4973336472,
+        "sha256": "ef2a3182e5b38cb4f7c9b2e4029af6c78ce523c4ac0790633ca849787cb4d1fe",
+        "ms_revision": "64b12370e69b7bec87a9a4f91be48649b080cc0d"
+      },
+      {
+        "remote": "model-00002-of-00002.safetensors",
+        "size": 3968968058,
+        "sha256": "2bbe3378ffe51dbeac8628ff03d604a0bce25bf8df95de6040dd969ef39167e6",
+        "ms_revision": "a91289a80c91c480ed6dde99800503575fd59cf4"
+      },
+      {
+        "remote": "model.safetensors.index.json",
+        "size": 68245,
+        "sha256": "b3626d71fe478e27cfe6cd4ad0f762a5debe30762654f081f8c46b4d2ed4095d",
+        "ms_revision": "a91289a80c91c480ed6dde99800503575fd59cf4"
+      },
+      {
+        "remote": "modeling_videojev.py",
+        "size": 10125,
+        "sha256": "35ab5861f3337f3e51e79959551dd341b47a78cb19c124a22fcd08bedf4ea2e1",
+        "ms_revision": "31d08cd7cbf1b4a4bf5d817a6b9c14eb7a0a3284"
+      },
+      {
+        "remote": "processing_videojev.py",
+        "size": 8543,
+        "sha256": "001281d45e61db9baa31bd3be210969f35bf2735773f1819195a2b1a6e70227f",
+        "ms_revision": "31d08cd7cbf1b4a4bf5d817a6b9c14eb7a0a3284"
+      },
+      {
+        "remote": "processor_config.json",
+        "size": 1191,
+        "sha256": "d89ef49ce9cd37fbf510158e13c1ef063d9286411c1ec9049932dbe0487143b1",
+        "ms_revision": "c84db71dcdecca611d5e86bdd09ea53f1b3e0520"
+      },
+      {
+        "remote": "tokenizer.json",
+        "size": 19989703,
+        "sha256": "0b16fb8cbf388f6af8691645a17c909c01e536b4eb1bad865ed05fb6ef4a642a",
+        "ms_revision": "c84db71dcdecca611d5e86bdd09ea53f1b3e0520"
+      },
+      {
+        "remote": "tokenizer_config.json",
+        "size": 1236,
+        "sha256": "715960dd2b2174c1c21622efca22fde4bbf6437fac589c08ebfedda40f886750",
+        "ms_revision": "9f523787fa6aeba0bda5a6720ce5938b6ddbc3a2"
+      },
+      {
+        "remote": "videojev_moe.py",
+        "size": 7094,
+        "sha256": "6421edb75def784c77e08f61a04ce4d3beed0bfcae000256cb9c074d515c80db",
+        "ms_revision": "b9627820d6b19c2ffff297f98d8f248acf163285"
+      },
+      {
+        "remote": "videojev_temporal.py",
+        "size": 6220,
+        "sha256": "68b19275ef5657e54188d782c6531f466681d3b3fa8b77329e5c20a1631decab",
+        "ms_revision": "b9627820d6b19c2ffff297f98d8f248acf163285"
+      },
+      {
+        "remote": "videojev_video.py",
+        "size": 4162,
+        "sha256": "0c5f93f7ac4e7da402217491e000d7b6b2f36fa8b010462f4e0bc63ef87c8c3a",
+        "ms_revision": "5bff12c30ef31175cf6e2c07dd01ecb71b28d36a"
+      }
+    ],
+    "modelscope": "MCG-NJU/VideoJev-4B"
+  },
+  "shot_scale": {
+    "label": "景别分析 · Shot Scale",
+    "repo": "aslakey/shot_scale",
+    "revision": "faa8a3247b2591b94be3e501f6b89f1867f4d2f7",
+    "directory": "aslakey_shot_scale",
+    "files": [
+      {
+        "remote": "config.json",
+        "size": 1545,
+        "sha256": "f6cd1e4a944505e28427345edb67da58e595134ba030ce16fb46ba2375c8e2f7"
+      },
+      {
+        "remote": "model.safetensors",
+        "size": 1217590188,
+        "sha256": "db04b1543e47815227606423204207ae87042718812b9b001159cac562bdace5"
+      },
+      {
+        "remote": "preprocessor_config.json",
+        "size": 436,
+        "sha256": "14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828",
+        "url": "https://huggingface.co/facebook/dinov2-with-registers-large/resolve/e4c89a4e05589de9b3e188688a303d0f3c04d0f3/preprocessor_config.json"
+      }
     ]
   }
 }

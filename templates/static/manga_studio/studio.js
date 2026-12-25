@@ -182,7 +182,7 @@
       const mod = await import("./image_workflows.js?v=12");
       if(S.page === name) mod.mount(S.workspace,showJob,candidateInput);
     } else if (name === "layers") {
-      const mod = await import("./layers.js?v=ming1");
+      const mod = await import("./layers.js?v=ming2");
       if (S.page === name) await mod.mount(S.basket,showJob,candidateInput);
     } else {
       const pageRoot = $("pageContent").firstElementChild;
